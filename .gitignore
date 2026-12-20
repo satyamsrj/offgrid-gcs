@@ -62,3 +62,7 @@ simulation_data/
 
 # 29 Nov 2026: 50 MB full CAD (no git-lfs); sim uses the 5 MB airmouse.stl in px4_1162_overlay
 assets/cad/AirMouse.STL
+
+# OffGrid GCS runtime tile cache and staged firmware uploads (regenerable, never commit)
+**/backend/cache/
+**/backend/uploads/
