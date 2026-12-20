@@ -98,6 +98,7 @@ export interface NextWaypoint {
 export interface TrajectoryPoint {
   x: number;
   y: number;
+  z?: number;
   timestamp: number;
 }
 
