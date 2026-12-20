@@ -5,18 +5,18 @@ import type { ArenaGrid } from '@/store';
 
 // ─── Map renderer ─────────────────────────────────────────────
 
-// Crisp Daylight Studio default vs optional RViz high-contrast mode.
+// Obsidian Aqua default vs optional RViz high-contrast mode.
 const CELL_COLORS_STUDIO = {
-  unknown:    '#E2E8F0',
-  free:       '#FFFFFF',
-  occupied:   '#334155',
-  explored:   '#F8FAFC',
-  frontier:   '#D97706',
-  drone:      '#0D9488',
-  trajectory: 'rgba(13, 148, 136, 0.35)',
-  survivor:   '#059669',
-  start:      '#64748B',
-  waypoint:   '#0D9488',
+  unknown:    '#0B0C10',
+  free:       '#161E27',
+  occupied:   '#45A29E',
+  explored:   '#1F2833',
+  frontier:   '#F59E0B',
+  drone:      '#66FCF1',
+  trajectory: 'rgba(102, 252, 241, 0.45)',
+  survivor:   '#34D399',
+  start:      '#C5C6C7',
+  waypoint:   '#66FCF1',
 };
 
 const CELL_COLORS_RVIZ = {
@@ -25,11 +25,11 @@ const CELL_COLORS_RVIZ = {
   occupied:   '#000000',
   explored:   '#E0E0E0',
   frontier:   '#FFD27A',
-  drone:      '#0D9488',
-  trajectory: 'rgba(13, 148, 136, 0.55)',
-  survivor:   '#059669',
-  start:      '#D97706',
-  waypoint:   '#0D9488',
+  drone:      '#66FCF1',
+  trajectory: 'rgba(102, 252, 241, 0.65)',
+  survivor:   '#34D399',
+  start:      '#F59E0B',
+  waypoint:   '#66FCF1',
 };
 
 // ─── Build a demo procedural map ─────────────────────────────
@@ -488,7 +488,7 @@ function OccupancyGridMapImpl({
 
       const pal = getPalette(pf.palette);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.fillStyle = pf.palette === 'rviz' ? '#E5E7EB' : '#F4F6F8';
+      ctx.fillStyle = pf.palette === 'rviz' ? '#E5E7EB' : '#0B0C10';
       ctx.fillRect(0, 0, W, H);
 
       // ── Cells ── (cached per map update; zoom, pan and rotation only change the transform)
@@ -528,17 +528,17 @@ function OccupancyGridMapImpl({
             if (isTagged) {
               ctx.fillStyle = 'rgba(5,150,105,0.10)';
               ctx.fillRect(x0, y0, w, h);
-              ctx.strokeStyle = '#059669';
+              ctx.strokeStyle = '#34D399';
               ctx.lineWidth = 1.5;
               ctx.setLineDash([4, 3]);
             } else {
-              ctx.strokeStyle = '#CBD5E1';
+              ctx.strokeStyle = '#22303C';
               ctx.lineWidth = 0.8;
             }
             ctx.strokeRect(x0, y0, w, h);
             ctx.setLineDash([]);
             ctx.font = `${isTagged ? 'bold ' : ''}${fs}px ${MONO}`;
-            ctx.fillStyle = isTagged ? '#059669' : '#64748B';
+            ctx.fillStyle = isTagged ? '#34D399' : '#7C848D';
             ctx.textAlign = 'left';
             ctx.fillText(label, x0 + 3, y0 + fs + 2);
           }
@@ -697,7 +697,7 @@ function OccupancyGridMapImpl({
         ctx.moveTo(cx, cy);
         ctx.arc(cx, cy, Math.max(26, armL * 2.5), yaw - 0.38, yaw + 0.38);
         ctx.closePath();
-        ctx.fillStyle = 'rgba(13, 148, 136, 0.14)';
+        ctx.fillStyle = 'rgba(102, 252, 241, 0.14)';
         ctx.fill();
 
         angles.forEach(an => {
@@ -711,7 +711,7 @@ function OccupancyGridMapImpl({
         angles.forEach(an => {
           ctx.beginPath();
           ctx.arc(cx + Math.cos(an) * armL, cy + Math.sin(an) * armL, armL * 0.35, 0, Math.PI * 2);
-          ctx.strokeStyle = 'rgba(13,148,136,0.55)';
+          ctx.strokeStyle = 'rgba(102, 252, 241,0.55)';
           ctx.lineWidth = 1.5;
           ctx.stroke();
         });
@@ -735,11 +735,11 @@ function OccupancyGridMapImpl({
         ctx.beginPath(); ctx.moveTo(org.cx, org.cy); ctx.lineTo(xe.cx, xe.cy);
         ctx.strokeStyle = '#DC2626'; ctx.stroke();
         ctx.beginPath(); ctx.moveTo(org.cx, org.cy); ctx.lineTo(ye.cx, ye.cy);
-        ctx.strokeStyle = '#059669'; ctx.stroke();
+        ctx.strokeStyle = '#34D399'; ctx.stroke();
         ctx.font = `8px ${MONO}`;
         ctx.textAlign = 'left';
         ctx.fillStyle = '#DC2626'; ctx.fillText('+X', xe.cx + 2, xe.cy + 4);
-        ctx.fillStyle = '#059669'; ctx.fillText('+Y', ye.cx + 2, ye.cy + 4);
+        ctx.fillStyle = '#34D399'; ctx.fillText('+Y', ye.cx + 2, ye.cy + 4);
       }
 
       // ── Scale bar (bottom-left) ──
@@ -749,9 +749,9 @@ function OccupancyGridMapImpl({
         const bx = 14, by = H - 16;
         ctx.beginPath();
         ctx.moveTo(bx, by - 3); ctx.lineTo(bx, by); ctx.lineTo(bx + barPx, by); ctx.lineTo(bx + barPx, by - 3);
-        ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.strokeStyle = '#9EA4AA'; ctx.lineWidth = 1.5; ctx.stroke();
         ctx.font = `9px ${MONO}`;
-        ctx.fillStyle = '#0F172A'; ctx.textAlign = 'left';
+        ctx.fillStyle = '#C5C6C7'; ctx.textAlign = 'left';
         ctx.fillText(`${meters} m`, bx + barPx + 5, by);
       }
 
@@ -763,9 +763,9 @@ function OccupancyGridMapImpl({
         const nx0 = W - 26, ny0 = 112, r = 13;
         ctx.beginPath();
         ctx.arc(nx0, ny0, r + 3, 0, Math.PI * 2);
-        ctx.fillStyle = '#FFFFFF';
+        ctx.fillStyle = '#1F2833';
         ctx.fill();
-        ctx.strokeStyle = '#CBD5E1';
+        ctx.strokeStyle = '#22303C';
         ctx.lineWidth = 1;
         ctx.stroke();
         ctx.beginPath();
@@ -777,7 +777,7 @@ function OccupancyGridMapImpl({
         ctx.fillStyle = '#DC2626';
         ctx.fill();
         ctx.font = `bold 9px ${MONO}`;
-        ctx.fillStyle = '#0F172A';
+        ctx.fillStyle = '#C5C6C7';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('N', nx0 + ux * (r + 10), ny0 + uy * (r + 10));
@@ -823,10 +823,10 @@ function OccupancyGridMapImpl({
       <div
         className={`relative flex flex-col items-center justify-center h-full w-full select-none p-6 ${className}`}
         style={{
-          background: '#F4F6F8',
+          background: '#0B0C10',
           backgroundImage: `
-            linear-gradient(#CBD5E1 1px, transparent 1px),
-            linear-gradient(90deg, #CBD5E1 1px, transparent 1px)
+            linear-gradient(#22303C 1px, transparent 1px),
+            linear-gradient(90deg, #22303C 1px, transparent 1px)
           `,
           backgroundSize: '32px 32px',
         }}
@@ -834,18 +834,18 @@ function OccupancyGridMapImpl({
         {/* Interactive Daylight Studio Arena Blueprint Grid */}
         <div
           className="relative w-full max-w-[520px] aspect-square flex flex-col rounded-lg overflow-hidden border"
-          style={{ borderColor: '#E2E8F0', background: '#FFFFFF', boxShadow: '0 1px 3px rgba(15, 23, 42, 0.06)' }}
+          style={{ borderColor: '#2D3A47', background: '#1F2833', boxShadow: '0 1px 3px rgba(0, 0, 0, 0.06)' }}
         >
-          <div className="flex items-center justify-between px-3 py-1.5 border-b text-[9px] font-mono tracking-widest uppercase" style={{ borderColor: '#E2E8F0', background: '#F8FAFC' }}>
-            <span className="text-[#475569] font-semibold">LOCAL NED ARENA ({g.cellsX}×{g.cellsY} · {g.cellSize}M)</span>
-            <span className="font-semibold" style={{ color: '#D97706' }}>AWAITING /MAP_2D</span>
+          <div className="flex items-center justify-between px-3 py-1.5 border-b text-[9px] font-mono tracking-widest uppercase" style={{ borderColor: '#2D3A47', background: '#141A22' }}>
+            <span className="text-[#9EA4AA] font-semibold">LOCAL NED ARENA ({g.cellsX}×{g.cellsY} · {g.cellSize}M)</span>
+            <span className="font-semibold" style={{ color: '#F59E0B' }}>AWAITING /MAP_2D</span>
           </div>
 
           <div
             className="flex-1 grid gap-1 p-2.5"
             style={{
               gridTemplateColumns: `repeat(${g.cellsX}, minmax(0, 1fr))`,
-              background: '#F4F6F8',
+              background: '#0B0C10',
             }}
             onMouseLeave={() => {
               setHoverCell(null);
@@ -895,33 +895,33 @@ function OccupancyGridMapImpl({
                     className="relative flex flex-col items-center justify-center rounded text-[9px] font-mono transition-all cursor-crosshair"
                     style={{
                       background: isHovered
-                        ? 'rgba(13, 148, 136, 0.12)'
+                        ? 'rgba(102, 252, 241, 0.12)'
                         : wpIdx >= 0
-                        ? 'rgba(13, 148, 136, 0.10)'
+                        ? 'rgba(102, 252, 241, 0.10)'
                         : hasSurv
                         ? 'rgba(5, 150, 105, 0.12)'
                         : isEntry
                         ? '#EEF2F6'
-                        : '#FFFFFF',
+                        : '#1F2833',
                       border: isHovered || hasDrone || wpIdx >= 0
-                        ? '1px solid #0D9488'
+                        ? '1px solid #66FCF1'
                         : hasSurv
-                        ? '1px solid #059669'
+                        ? '1px solid #34D399'
                         : isEntry
                         ? '1px solid #94A3B8'
-                        : '1px solid #CBD5E1',
-                      color: isHovered || wpIdx >= 0 || hasDrone ? '#0D9488' : isEntry ? '#0F172A' : '#64748B',
+                        : '1px solid #22303C',
+                      color: isHovered || wpIdx >= 0 || hasDrone ? '#66FCF1' : isEntry ? '#C5C6C7' : '#7C848D',
                       fontWeight: isEntry || wpIdx >= 0 || isHovered ? 700 : 500,
                     }}
                   >
                     <span>{label}</span>
                     {wpIdx >= 0 && (
-                      <span className="text-[7px] font-bold" style={{ color: '#0D9488' }}>
+                      <span className="text-[7px] font-bold" style={{ color: '#66FCF1' }}>
                         W{wpIdx + 1}
                       </span>
                     )}
                     {hasDrone && (
-                      <span className="w-1.5 h-1.5 rounded-full mt-0.5" style={{ background: '#0D9488' }} />
+                      <span className="w-1.5 h-1.5 rounded-full mt-0.5" style={{ background: '#66FCF1' }} />
                     )}
                   </button>
                 );
@@ -929,13 +929,13 @@ function OccupancyGridMapImpl({
             )}
           </div>
 
-          <div className="flex items-center justify-between px-3 py-1.5 border-t text-[9px] font-mono" style={{ borderColor: '#E2E8F0', background: '#F8FAFC' }}>
+          <div className="flex items-center justify-between px-3 py-1.5 border-t text-[9px] font-mono" style={{ borderColor: '#2D3A47', background: '#141A22' }}>
             <span className="text-muted truncate pr-2">
               {hoverCell
                 ? `CELL ${hoverCell.label} · (${hoverCell.x.toFixed(1)}, ${hoverCell.y.toFixed(1)}) m · CLICK TO PIN TARGET`
                 : emptyHint}
             </span>
-            <span className="shrink-0 font-semibold text-[#475569]">
+            <span className="shrink-0 font-semibold text-[#9EA4AA]">
               {customOrigin ? 'CUSTOM ORIGIN' : startLabel}
             </span>
           </div>
@@ -951,8 +951,8 @@ function OccupancyGridMapImpl({
   ];
 
   const btn = 'flex items-center justify-center h-7 min-w-[26px] px-1.5 rounded border text-[10px] font-mono transition-colors';
-  const idle = { color: '#475569', borderColor: '#E2E8F0', background: '#FFFFFF' };
-  const on = { color: '#0D9488', borderColor: '#0D9488', background: 'rgba(13,148,136,0.10)' };
+  const idle = { color: '#9EA4AA', borderColor: '#2D3A47', background: '#1F2833' };
+  const on = { color: '#66FCF1', borderColor: '#66FCF1', background: 'rgba(102, 252, 241,0.10)' };
 
   return (
     <div ref={wrapRef} className={`relative w-full h-full overflow-hidden ${className}`}>
@@ -961,7 +961,7 @@ function OccupancyGridMapImpl({
       <div className={`absolute ${toolbarTopClass} flex flex-wrap items-center justify-end gap-1 z-10 pointer-events-none [&>*]:pointer-events-auto`}>
         <button type="button" className={btn} style={idle} title="Zoom out" onClick={() => setZoom(view.current.zoom / 1.4)}><Minus size={12} /></button>
         {!compactControls && (
-          <span className="text-[10px] font-mono text-[#475569] w-9 text-center tabular-nums select-none">{zoomPct}%</span>
+          <span className="text-[10px] font-mono text-[#9EA4AA] w-9 text-center tabular-nums select-none">{zoomPct}%</span>
         )}
         <button type="button" className={btn} style={idle} title="Zoom in" onClick={() => setZoom(view.current.zoom * 1.4)}><Plus size={12} /></button>
         <button type="button" className={btn} style={idle} title="Reset view (double-click map)" onClick={resetView}><Maximize size={12} /></button>
@@ -995,19 +995,19 @@ function OccupancyGridMapImpl({
       {layersOpen && !compactControls && (
         <div className="glass-panel absolute top-11 right-3 z-20 rounded-md p-2.5 flex flex-col gap-1.5">
           {LAYER_LABELS.map(([k, label]) => (
-            <label key={k} className="flex items-center gap-2 text-[10px] font-mono text-[#475569] cursor-pointer select-none hover:text-text">
+            <label key={k} className="flex items-center gap-2 text-[10px] font-mono text-[#9EA4AA] cursor-pointer select-none hover:text-text">
               <input type="checkbox" checked={prefs.layers[k]}
                      onChange={() => { setPrefs(p => ({ ...p, layers: { ...p.layers, [k]: !p.layers[k] } })); dirty.current = true; }} />
               {label}
             </label>
           ))}
-          <div className="border-t pt-1.5 mt-0.5 flex items-center justify-between gap-2 text-[10px] font-mono text-muted" style={{ borderColor: '#E2E8F0' }}>
+          <div className="border-t pt-1.5 mt-0.5 flex items-center justify-between gap-2 text-[10px] font-mono text-muted" style={{ borderColor: '#2D3A47' }}>
             <span>THEME</span>
             <button
               type="button"
               onClick={() => { setPrefs(p => ({ ...p, palette: p.palette === 'studio' ? 'rviz' : 'studio' })); dirty.current = true; }}
               className="px-1.5 py-0.5 rounded border text-[9px] uppercase font-semibold"
-              style={{ borderColor: '#0D9488', color: '#0D9488', background: 'rgba(13,148,136,0.10)' }}
+              style={{ borderColor: '#66FCF1', color: '#66FCF1', background: 'rgba(102, 252, 241,0.10)' }}
             >
               {prefs.palette === 'studio' ? 'Daylight Studio' : 'RViz Contrast'}
             </button>
@@ -1024,8 +1024,8 @@ function OccupancyGridMapImpl({
           {legendOpen && (
             <div className="grid grid-cols-2 gap-x-3 gap-y-0.5 px-2 pb-1.5">
               {legendEntries.map(([color, label]) => (
-                <span key={label} className="flex items-center gap-1 text-[9px] font-mono text-[#475569]">
-                  <span className="inline-block w-2 h-2 rounded-[2px]" style={{ background: color, border: '1px solid #CBD5E1' }} />
+                <span key={label} className="flex items-center gap-1 text-[9px] font-mono text-[#9EA4AA]">
+                  <span className="inline-block w-2 h-2 rounded-[2px]" style={{ background: color, border: '1px solid #22303C' }} />
                   {label}
                 </span>
               ))}
