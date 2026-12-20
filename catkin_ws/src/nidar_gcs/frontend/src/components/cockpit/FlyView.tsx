@@ -1,14 +1,16 @@
-import { memo, useState } from 'react';
+import { lazy, memo, Suspense, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ChevronUp, ChevronDown, Crosshair, MapPin, Navigation, Terminal, X } from 'lucide-react';
 import { OccupancyGridMap, type MapCoordEvent } from '@/components/map/OccupancyGridMap';
-import { CameraView } from '@/components/camera/CameraView';
 import { Sim3DView } from '@/components/simulation/Sim3DView';
+import { CameraView } from '@/components/camera/CameraView';
+
+const LazyMap3DViewport = lazy(() => import('@/components/Map3D/Map3DViewport'));
 import { EventTimeline, SlideToConfirm, type PendingConfirmation } from '@/components/shared';
 import { LeftRail } from './LeftRail';
 import { CameraPipCard } from './CameraPipCard';
 import { RightHudPanel } from './RightHudPanel';
-import type { DataSource, LocalMissionPlan } from './cockpitTypes';
+import type { DataSource, LocalMissionPlan, OperatingProfile } from './cockpitTypes';
 import type {
   AutonomyInfo, DroneState, MissionEvent, MissionPhase, MissionState,
   NextWaypoint, OccupancyGrid, Survivor, SystemHealth, TrajectoryPoint, WallClearance,
@@ -17,6 +19,7 @@ import type { ArenaInfo, OnboardStatus } from '@/store';
 import type { useAirMouse } from '@/hooks/useAirMouse';
 
 interface FlyViewProps {
+  profile: OperatingProfile;
   source: DataSource;
   canSwitchSource: boolean;
   onToggleSource: () => void;
@@ -57,6 +60,7 @@ interface FlyViewProps {
 }
 
 export const FlyView = memo(function FlyView({
+  profile,
   source,
   canSwitchSource,
   onToggleSource,
@@ -98,7 +102,7 @@ export const FlyView = memo(function FlyView({
   const [swapped, setSwapped] = useState(false);
   const [pipCollapsed, setPipCollapsed] = useState(false);
   const [hudCollapsed, setHudCollapsed] = useState(false);
-  const [show3D, setShow3D] = useState(false);
+  const [show3D, setShow3D] = useState(true);
   const [cursorCoords, setCursorCoords] = useState<{ x: number; y: number; cellLabel?: string } | null>(null);
   const [clickPopup, setClickPopup] = useState<MapCoordEvent | null>(null);
 
@@ -107,6 +111,7 @@ export const FlyView = memo(function FlyView({
 
   const mapNode = (isPip: boolean) => (
     <OccupancyGridMap
+      key={`map-${profile}-${isPip ? 'pip' : 'main'}`}
       map={map}
       droneX={drone.position.x}
       droneY={drone.position.y}
@@ -125,36 +130,72 @@ export const FlyView = memo(function FlyView({
       onCursorMove={isPip ? undefined : setCursorCoords}
       onMapClick={isPip ? undefined : (pt) => setClickPopup(pt)}
       emptyHint={
-        source === 'simulation'
-          ? 'Awaiting /map_2d from FAST-LIO2 simulation. Press Start in Left Rail.'
-          : 'Awaiting live /map_2d from onboard Jetson. Open Links in Left Rail.'
+        profile === 'simulation'
+          ? 'SIMULATION SITL · Awaiting /map_2d from Gazebo / FAST-LIO2.'
+          : 'GPS-DENIED SLAM · Awaiting /map_2d from onboard Jetson.'
       }
       className="w-full h-full"
     />
   );
 
+  const is3DAllowed = profile === 'gps_enabled';
+  const effective3D = is3DAllowed && show3D;
+
   return (
-    <div className="relative flex-1 flex overflow-hidden min-h-0" style={{ background: '#F4F6F8' }}>
+    <div className="relative flex-1 flex overflow-hidden min-h-0" style={{ background: '#0B0C10' }}>
       {/* ── CENTER FULL-BLEED CANVAS STAGE ── */}
       <div className="relative flex-1 overflow-hidden min-w-0">
         {swapped ? (
           <CameraView mode={source} className="w-full h-full" />
-        ) : show3D && source === 'simulation' ? (
+        ) : profile === 'gps_enabled' ? (
+          <Suspense
+            fallback={
+              <div className="w-full h-full flex items-center justify-center font-mono text-xs text-[#66FCF1]" style={{ background: '#0B0C10' }}>
+                Loading 3D Satellite Map...
+              </div>
+            }
+          >
+            <LazyMap3DViewport
+              key={`map3d-${profile}`}
+              drone={drone}
+              onClearTrail={onClearTrail}
+              className="w-full h-full"
+            />
+          </Suspense>
+        ) : profile === 'simulation' ? (
           <Sim3DView
+            key={`arena-${profile}`}
+            mode="arena"
             drone={drone}
+            map={map}
             trajectory={trajectory}
             arena={arena}
             survivors={survivors}
             nextWaypoint={nextWaypoint}
+            plannedWaypoints={plan.waypoints}
+            onClearTrail={onClearTrail}
             className="w-full h-full"
           />
         ) : (
-          mapNode(false)
+          <>
+            {mapNode(false)}
+            <div
+              className="absolute top-3 left-3 z-20 px-2.5 py-1 rounded-md border text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 pointer-events-none"
+              style={{
+                background: 'rgba(31, 40, 51, 0.92)',
+                borderColor: '#66FCF1',
+                color: '#66FCF1',
+              }}
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-[#66FCF1]" />
+              GPS-DENIED · 2D SLAM MAP
+            </div>
+          </>
         )}
 
         {/* Map Left-Click Popup Menu */}
         <AnimatePresence>
-          {clickPopup && !swapped && !show3D && (
+          {clickPopup && !swapped && !effective3D && (
             <motion.div
               initial={{ opacity: 0, scale: 0.94 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -164,11 +205,11 @@ export const FlyView = memo(function FlyView({
               style={{
                 left: Math.min(Math.max(12, clickPopup.screenX - 90), 820),
                 top: Math.max(12, clickPopup.screenY - 96),
-                borderColor: '#0D9488',
+                borderColor: '#66FCF1',
               }}
             >
-              <div className="flex items-center justify-between text-[9px] font-mono text-muted pb-1 border-b" style={{ borderColor: '#E2E8F0' }}>
-                <span className="font-semibold text-[#0F172A]">
+              <div className="flex items-center justify-between text-[9px] font-mono text-muted pb-1 border-b" style={{ borderColor: '#2D3A47' }}>
+                <span className="font-semibold text-[#C5C6C7]">
                   {clickPopup.cellLabel ? `CELL ${clickPopup.cellLabel} · ` : ''}
                   ({clickPopup.x.toFixed(1)}, {clickPopup.y.toFixed(1)}) m
                 </span>
@@ -183,8 +224,8 @@ export const FlyView = memo(function FlyView({
                   onNotice(`Pinned local target (${clickPopup.x.toFixed(1)}, ${clickPopup.y.toFixed(1)}) m — edit in Plan tab.`);
                   setClickPopup(null);
                 }}
-                className="w-full flex items-center gap-2 px-2 py-1.5 rounded text-[10px] font-mono font-semibold text-left hover:bg-[#EEF2F6]"
-                style={{ color: '#0D9488' }}
+                className="w-full flex items-center gap-2 px-2 py-1.5 rounded text-[10px] font-mono font-semibold text-left hover:bg-[#263240]"
+                style={{ color: '#66FCF1' }}
               >
                 <Navigation size={12} />
                 Go To / Pin ({clickPopup.x.toFixed(1)}, {clickPopup.y.toFixed(1)})
@@ -196,16 +237,16 @@ export const FlyView = memo(function FlyView({
                   onNotice(`Set local GCS origin marker at (${clickPopup.x.toFixed(1)}, ${clickPopup.y.toFixed(1)}) m.`);
                   setClickPopup(null);
                 }}
-                className="w-full flex items-center gap-2 px-2 py-1.5 rounded text-[10px] font-mono text-left text-[#0F172A] hover:bg-[#EEF2F6]"
+                className="w-full flex items-center gap-2 px-2 py-1.5 rounded text-[10px] font-mono text-left text-[#C5C6C7] hover:bg-[#263240]"
               >
-                <Crosshair size={12} color="#475569" />
+                <Crosshair size={12} color="#9EA4AA" />
                 Set Origin Here
               </button>
               {plan.customOrigin && (
                 <button
                   type="button"
                   onClick={() => { onSetCustomOrigin(null); setClickPopup(null); }}
-                  className="w-full flex items-center gap-2 px-2 py-1 rounded text-[9px] font-mono text-left text-muted hover:bg-[#EEF2F6]"
+                  className="w-full flex items-center gap-2 px-2 py-1 rounded text-[9px] font-mono text-left text-muted hover:bg-[#263240]"
                 >
                   <MapPin size={11} /> Reset Default Origin
                 </button>
@@ -257,8 +298,8 @@ export const FlyView = memo(function FlyView({
               initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
-              className="glass-panel absolute top-3 left-1/2 -translate-x-1/2 z-30 px-3.5 py-1.5 rounded-full text-[10px] font-mono text-[#0F172A] border font-medium"
-              style={{ borderColor: '#0D9488' }}
+              className="glass-panel absolute top-3 left-1/2 -translate-x-1/2 z-30 px-3.5 py-1.5 rounded-full text-[10px] font-mono text-[#C5C6C7] border font-medium"
+              style={{ borderColor: '#66FCF1' }}
             >
               {notice}
             </motion.div>
@@ -275,13 +316,13 @@ export const FlyView = memo(function FlyView({
           </div>
 
           <div className="flex items-center gap-2 pointer-events-auto">
-            <div className="glass-panel rounded-full px-3 py-1 flex items-center gap-2 text-[10px] font-mono tabular-nums text-[#475569]">
-              <Crosshair size={11} color="#0D9488" />
+            <div className="glass-panel rounded-full px-3 py-1 flex items-center gap-2 text-[10px] font-mono tabular-nums text-[#9EA4AA]">
+              <Crosshair size={11} color="#66FCF1" />
               {cursorCoords ? (
                 <span>
-                  X <strong className="text-[#0F172A]">{cursorCoords.x.toFixed(2)}</strong> m · Y{' '}
-                  <strong className="text-[#0F172A]">{cursorCoords.y.toFixed(2)}</strong> m
-                  {cursorCoords.cellLabel && <span className="text-[#0D9488] font-bold ml-1.5">[{cursorCoords.cellLabel}]</span>}
+                  X <strong className="text-[#C5C6C7]">{cursorCoords.x.toFixed(2)}</strong> m · Y{' '}
+                  <strong className="text-[#C5C6C7]">{cursorCoords.y.toFixed(2)}</strong> m
+                  {cursorCoords.cellLabel && <span className="text-[#66FCF1] font-bold ml-1.5">[{cursorCoords.cellLabel}]</span>}
                 </span>
               ) : (
                 <span>LOCAL NED ORIGIN (0.00, 0.00)</span>
@@ -291,11 +332,11 @@ export const FlyView = memo(function FlyView({
             <button
               type="button"
               onClick={onToggleLogs}
-              className="glass-panel rounded-full px-3 py-1 flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-[#475569] hover:text-[#0F172A]"
+              className="glass-panel rounded-full px-3 py-1 flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-[#9EA4AA] hover:text-[#C5C6C7]"
             >
-              <Terminal size={11} color={warnCount > 0 ? '#D97706' : '#64748B'} />
+              <Terminal size={11} color={warnCount > 0 ? '#F59E0B' : '#7C848D'} />
               <span>Console</span>
-              <span className="px-1.5 rounded-full text-[9px] tabular-nums font-bold" style={{ background: '#EEF2F6', color: warnCount > 0 ? '#B45309' : '#475569' }}>
+              <span className="px-1.5 rounded-full text-[9px] tabular-nums font-bold" style={{ background: '#263240', color: warnCount > 0 ? '#F59E0B' : '#9EA4AA' }}>
                 {events.length}
               </span>
               {logsOpen ? <ChevronDown size={11} /> : <ChevronUp size={11} />}
@@ -312,11 +353,11 @@ export const FlyView = memo(function FlyView({
               exit={{ height: 0, opacity: 0 }}
               transition={{ duration: 0.2, ease: 'easeOut' }}
               className="glass-panel absolute bottom-0 inset-x-0 z-25 border-t border-l-0 border-r-0 border-b-0 flex flex-col overflow-hidden"
-              style={{ borderColor: '#E2E8F0', background: '#FFFFFF' }}
+              style={{ borderColor: '#2D3A47', background: '#1F2833' }}
             >
-              <div className="flex items-center justify-between px-3 py-1.5 border-b text-[10px] font-mono uppercase tracking-widest text-[#475569]" style={{ borderColor: '#E2E8F0', background: '#F8FAFC' }}>
+              <div className="flex items-center justify-between px-3 py-1.5 border-b text-[10px] font-mono uppercase tracking-widest text-[#9EA4AA]" style={{ borderColor: '#2D3A47', background: '#141A22' }}>
                 <span className="flex items-center gap-2 font-semibold">
-                  <Terminal size={11} color="#0D9488" />
+                  <Terminal size={11} color="#66FCF1" />
                   MAVLINK / ROS CONSOLE &amp; EVENT STREAM
                 </span>
                 <button type="button" onClick={onToggleLogs} className="text-muted hover:text-text flex items-center gap-1">
