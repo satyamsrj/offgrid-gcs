@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, dialog } = require('electron');
+const { app, BrowserWindow, Menu, dialog, ipcMain } = require('electron');
 const { spawn, execFile } = require('child_process');
 const fs = require('fs');
 const http = require('http');
@@ -32,14 +32,14 @@ function closeSplashImmediate() {
 
 function createSplashWindow() {
   splashWindow = new BrowserWindow({
-    width: 520,
-    height: 320,
+    width: 780,
+    height: 440,
     frame: false,
     resizable: false,
     alwaysOnTop: true,
     center: true,
     show: true,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#0B0C10',
     title: 'OffGrid GCS — Starting',
     webPreferences: {
       preload: path.join(__dirname, 'splash-preload.js'),
@@ -124,15 +124,13 @@ function resolveBackendLaunch() {
     ? path.join(backendDir, '.venv', 'Scripts', 'python.exe')
     : path.join(backendDir, '.venv', 'bin', 'python');
   const pyCmd = fs.existsSync(venvPy) ? venvPy : (process.platform === 'win32' ? 'python' : 'python3');
-  const candidateRoot = path.resolve(gcsDir, '..');
-  const hasRepoSim = fs.existsSync(path.join(candidateRoot, 'scripts', 'test_takeoff.sh'));
 
   return {
     cmd: pyCmd,
     args: [path.join(backendDir, 'run.py')],
     cwd: backendDir,
     bundleDir: gcsDir,
-    nidarRoot: process.env.NIDAR_ROOT || (hasRepoSim ? candidateRoot : ''),
+    nidarRoot: process.env.NIDAR_ROOT || path.resolve(gcsDir, '../../..'),
   };
 }
 
@@ -260,11 +258,11 @@ function createWindow(port) {
     minWidth: 1024,
     minHeight: 700,
     show: false,
-    backgroundColor: '#F4F6F8',
+    backgroundColor: '#0B0C10',
     titleBarStyle: 'hidden',
     titleBarOverlay: {
-      color: '#FFFFFF',
-      symbolColor: '#0F172A',
+      color: '#0B0C10',
+      symbolColor: '#C5C6C7',
       height: 44,
     },
     title: 'OffGrid GCS',
@@ -322,7 +320,13 @@ app.whenReady().then(async () => {
 
   try {
     await createSplashWindow();
-    const minSplash = new Promise((resolve) => setTimeout(resolve, 1800));
+    const minSplash = new Promise((resolve) => {
+      const timer = setTimeout(resolve, 3500);
+      ipcMain.once('splash-skip', () => {
+        clearTimeout(timer);
+        resolve();
+      });
+    });
 
     sendSplashStatus({ step: 1, progress: 22, text: 'Binding loopback port...' });
     backendPort = await findFreePort();
