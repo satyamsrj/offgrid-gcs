@@ -1,0 +1,22 @@
+export const GPS_DENIED_CONFIG = {
+  id: 'gps_denied' as const,
+  label: 'GPS-Denied',
+  badge: 'GPS-DENIED · 2D SLAM',
+  accent: '#66FCF1',
+  mapKind: 'slam_2d' as const,
+  showWallClearance: true,
+  showGnss: false,
+  setupSections: [
+    'summary',
+    'firmware',
+    'sensors',
+    'actuators',
+    'escs',
+    'geofence',
+    'radio',
+    'modes',
+    'power',
+    'safety',
+    'airframe',
+  ] as const,
+};
