@@ -1,5 +1,8 @@
 /* Same fonts and weights as before, bundled into the build instead of fetched from Google Fonts:
    the GCS must work with no internet connection (Mission Brief §7). */
+@import '@fontsource/barlow-condensed/600.css';
+@import '@fontsource/barlow-condensed/700.css';
+@import '@fontsource/barlow-condensed/800.css';
 @import '@fontsource/ibm-plex-sans/300.css';
 @import '@fontsource/ibm-plex-sans/400.css';
 @import '@fontsource/ibm-plex-sans/500.css';
@@ -15,41 +18,42 @@
 @tailwind utilities;
 
 :root {
-  /* Crisp Daylight Studio Tokens */
-  --bg-void: #F4F6F8;          /* App background & map void */
-  --bg-surface: #FFFFFF;       /* Top bar, right panel, cards */
-  --bg-subtle: #F8FAFC;        /* Grid cells, secondary inputs */
-  --bg-hover: #EEF2F6;         /* Hover state for buttons/cells */
-  --border-subtle: #E2E8F0;    /* Crisp 1px hairlines */
-  --border-strong: #CBD5E1;    /* Grid lines & active dividers */
+  /* Obsidian Aqua Theme (User Palette) */
+  --bg-void: #0B0C10;          /* Deep Obsidian void & map background */
+  --bg-surface: #1F2833;       /* Charcoal slate panels, top bar & cards */
+  --bg-subtle: #141A22;        /* Subtle nested inputs & grid cells */
+  --bg-hover: #283442;         /* Hover state for buttons/cells */
+  --border-subtle: rgba(69, 162, 158, 0.24); /* Crisp muted-teal hairline */
+  --border-strong: rgba(102, 252, 241, 0.42); /* Active accent border */
 
   /* Typography */
-  --text-primary: #0F172A;     /* Deep Ink for numbers & headings */
-  --text-secondary: #475569;   /* Body text & icons */
-  --text-muted: #64748B;       /* Labels & units */
+  --text-primary: #C5C6C7;     /* Soft silver primary text */
+  --text-secondary: #9EA4AA;   /* Body text & icons */
+  --text-muted: #7C848D;       /* Labels & units */
 
-  /* Semantic Accents (Refreshing Alpine Teal + Clean Avionics) */
-  --accent-primary: #0D9488;   /* Active tab, drone icon, waypoints */
-  --accent-soft: rgba(13, 148, 136, 0.10);
-  --status-nominal: #059669;   /* Ready / VIO Lock / Connected */
-  --status-caution: #D97706;   /* Standby / Manual / Hold */
-  --status-critical: #DC2626;  /* Failsafe / Clear Mission / E-Stop */
+  /* Semantic Accents */
+  --accent-primary: #66FCF1;   /* Electric aqua: active tab, logo, drone */
+  --accent-secondary: #45A29E; /* Muted teal: secondary controls & borders */
+  --accent-soft: rgba(102, 252, 241, 0.12);
+  --status-nominal: #34D399;   /* Ready / VIO Lock / Connected */
+  --status-caution: #F59E0B;   /* Standby / Manual / Hold */
+  --status-critical: #EF4444;  /* Failsafe / Clear Mission / E-Stop */
 
-  /* Legacy aliases mapped smoothly onto Daylight Studio */
-  --c-bg: #F4F6F8;
-  --c-surface: #FFFFFF;
-  --c-surface-2: #F8FAFC;
-  --c-border: #E2E8F0;
-  --c-border-soft: #CBD5E1;
-  --c-text: #0F172A;
-  --c-text-2: #475569;
-  --c-muted: #64748B;
-  --c-dim: #64748B;
-  --c-ok: #059669;
-  --c-warn: #D97706;
-  --c-critical: #DC2626;
-  --c-info: #0D9488;
-  --c-waypoint: #0D9488;
+  /* Legacy aliases mapped onto Obsidian Aqua */
+  --c-bg: #0B0C10;
+  --c-surface: #1F2833;
+  --c-surface-2: #141A22;
+  --c-border: rgba(69, 162, 158, 0.24);
+  --c-border-soft: rgba(102, 252, 241, 0.35);
+  --c-text: #C5C6C7;
+  --c-text-2: #9EA4AA;
+  --c-muted: #7C848D;
+  --c-dim: #7C848D;
+  --c-ok: #34D399;
+  --c-warn: #F59E0B;
+  --c-critical: #EF4444;
+  --c-info: #66FCF1;
+  --c-waypoint: #66FCF1;
   --sp-1: 4px; --sp-2: 8px; --sp-3: 12px;
   --fs-label: 10px; --fs-value: 12px; --fs-title: 10px;
 }
@@ -81,11 +85,11 @@ html, body, #root {
   background: var(--bg-subtle);
 }
 ::-webkit-scrollbar-thumb {
-  background: #CBD5E1;
+  background: rgba(69, 162, 158, 0.45);
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94A3B8;
+  background: #66FCF1;
 }
 
 /* ─── Electron Frameless Window Drag Regions ────────────────── */
@@ -102,19 +106,25 @@ html, body, #root {
   -webkit-app-region: no-drag;
 }
 
-/* ─── Daylight Studio Containers ─────────────────────────────── */
+/* ─── Obsidian Aqua Containers & Typography ──────────────────── */
+.font-display {
+  font-family: 'Barlow Condensed', 'IBM Plex Sans', sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
 .font-mono {
   font-family: 'JetBrains Mono', monospace;
 }
 
 .glass-panel {
-  background: var(--bg-surface);
+  background: rgba(31, 40, 51, 0.94);
   border: 1px solid var(--border-subtle);
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
 }
 
 .glass-bar {
-  background: var(--bg-surface);
+  background: var(--bg-void);
   border-color: var(--border-subtle);
 }
 
