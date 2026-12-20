@@ -16,7 +16,7 @@ export const AttitudeHUD = memo(function AttitudeHUD({
   attitude,
   position,
   velocity,
-  accent = '#0D9488',
+  accent = '#66FCF1',
   compact = false,
 }: AttitudeHUDProps) {
   const hasAttitude = attitude.roll !== null && attitude.pitch !== null && attitude.yaw !== null;
@@ -54,8 +54,8 @@ export const AttitudeHUD = memo(function AttitudeHUD({
           className="text-[9px] font-mono px-1.5 py-0.5 rounded-full tracking-wider uppercase font-semibold"
           style={
             hasAttitude
-              ? { background: 'rgba(5, 150, 105, 0.12)', color: '#059669' }
-              : { background: '#EEF2F6', color: '#64748B' }
+              ? { background: 'rgba(5, 150, 105, 0.12)', color: '#34D399' }
+              : { background: '#263240', color: '#7C848D' }
           }
         >
           {hasAttitude ? 'VIO LOCK' : 'STANDBY'}
@@ -66,14 +66,14 @@ export const AttitudeHUD = memo(function AttitudeHUD({
       {!compact && (
         <div
           className="relative h-5 overflow-hidden border-b flex items-center justify-center"
-          style={{ borderColor: 'var(--border-subtle)', background: '#F8FAFC' }}
+          style={{ borderColor: 'var(--border-subtle)', background: '#141A22' }}
         >
           <div className="flex items-center gap-4 text-[9px] font-mono select-none">
             {cardinals.map((c) => {
               const diff = ((c.deg - headingDeg + 540) % 360) - 180;
               const active = hasAttitude && Math.abs(diff) < 35;
               return (
-                <span key={c.label} style={{ color: active ? accent : '#64748B', fontWeight: active ? 700 : 500 }}>
+                <span key={c.label} style={{ color: active ? accent : '#7C848D', fontWeight: active ? 700 : 500 }}>
                   {c.label} {String(c.deg).padStart(3, '0')}°
                 </span>
               );
@@ -81,7 +81,7 @@ export const AttitudeHUD = memo(function AttitudeHUD({
           </div>
           <div
             className="absolute right-2 px-1.5 rounded text-[9px] font-mono font-bold tabular-nums"
-            style={{ background: '#FFFFFF', color: hasAttitude ? '#0F172A' : '#64748B', border: '1px solid #CBD5E1' }}
+            style={{ background: '#1F2833', color: hasAttitude ? '#C5C6C7' : '#7C848D', border: '1px solid #3E5161' }}
           >
             {hasAttitude ? `${headingDeg.toFixed(0).padStart(3, '0')}°` : '---°'}
           </div>
@@ -89,14 +89,14 @@ export const AttitudeHUD = memo(function AttitudeHUD({
       )}
 
       {/* Horizon Circle + Readouts */}
-      <div className="px-3 py-2.5 flex items-center gap-3 bg-white">
+      <div className="px-3 py-2.5 flex items-center gap-3 bg-[#1F2833]">
         <div
           className="relative flex-shrink-0 rounded-full overflow-hidden"
           style={{
             width: 82,
             height: 82,
-            border: `1px solid ${hasAttitude ? 'rgba(13, 148, 136, 0.55)' : '#CBD5E1'}`,
-            background: '#F8FAFC',
+            border: `1px solid ${hasAttitude ? 'rgba(102, 252, 241, 0.55)' : '#3E5161'}`,
+            background: '#141A22',
           }}
         >
           <svg viewBox="0 0 100 100" className="w-full h-full">
@@ -114,7 +114,7 @@ export const AttitudeHUD = memo(function AttitudeHUD({
               >
                 <rect x="-80" y="-80" width="160" height="80" fill="#E0F2FE" />
                 <rect x="-80" y="0" width="160" height="80" fill="#F1ECE4" />
-                <line x1="-70" y1="0" x2="70" y2="0" stroke="#64748B" strokeWidth="1.2" />
+                <line x1="-70" y1="0" x2="70" y2="0" stroke="#7C848D" strokeWidth="1.2" />
                 {[-18, -9, 9, 18].map((y) => (
                   <line
                     key={y}
@@ -122,7 +122,7 @@ export const AttitudeHUD = memo(function AttitudeHUD({
                     y1={y}
                     x2="14"
                     y2={y}
-                    stroke="#64748B"
+                    stroke="#7C848D"
                     strokeOpacity="0.65"
                     strokeWidth="0.9"
                     strokeDasharray="4 4"
@@ -131,16 +131,16 @@ export const AttitudeHUD = memo(function AttitudeHUD({
               </g>
             </g>
 
-            {/* Alpine Teal Boresight Reticle (#0D9488) */}
+            {/* Alpine Teal Boresight Reticle (#66FCF1) */}
             <path
               d="M 27 50 L 42 50 L 46 54 M 54 54 L 58 50 L 73 50"
               fill="none"
-              stroke="#0D9488"
+              stroke="#66FCF1"
               strokeWidth="2"
               strokeLinecap="round"
             />
-            <circle cx="50" cy="50" r="2.2" fill="#0D9488" />
-            <circle cx="50" cy="50" r="46" fill="none" stroke="#CBD5E1" strokeWidth="1.4" />
+            <circle cx="50" cy="50" r="2.2" fill="#66FCF1" />
+            <circle cx="50" cy="50" r="46" fill="none" stroke="#3E5161" strokeWidth="1.4" />
           </svg>
         </div>
 
@@ -161,14 +161,14 @@ export const AttitudeHUD = memo(function AttitudeHUD({
 
           <div className="flex items-center justify-between text-[10px]">
             <span className="text-muted uppercase tracking-wider">ROLL</span>
-            <span className="font-semibold tabular-nums text-[#475569]">
+            <span className="font-semibold tabular-nums text-[#9EA4AA]">
               {hasAttitude ? `${rollDeg.toFixed(1)}°` : '--'}
             </span>
           </div>
 
           <div className="flex items-center justify-between text-[10px]">
             <span className="text-muted uppercase tracking-wider">PITCH</span>
-            <span className="font-semibold tabular-nums text-[#475569]">
+            <span className="font-semibold tabular-nums text-[#9EA4AA]">
               {hasAttitude ? `${pitchDeg.toFixed(1)}°` : '--'}
             </span>
           </div>
