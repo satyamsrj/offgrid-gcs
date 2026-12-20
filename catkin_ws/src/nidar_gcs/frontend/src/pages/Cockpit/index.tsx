@@ -12,12 +12,15 @@ import { AirMouseOverlay } from '@/components/airmouse/AirMouseOverlay';
 import { TopBar } from '@/components/cockpit/TopBar';
 import { FlyView } from '@/components/cockpit/FlyView';
 import { PlanView } from '@/components/cockpit/PlanView';
+import { SetupView } from '@/components/cockpit/SetupView';
+import { ParamsView } from '@/components/cockpit/ParamsView';
 import { AnalyzeView } from '@/components/cockpit/AnalyzeView';
 import { SettingsView } from '@/components/cockpit/SettingsView';
 import {
   useMissionPlan,
   type CockpitView,
   type DataSource,
+  type OperatingProfile,
 } from '@/components/cockpit/cockpitTypes';
 import type { PendingConfirmation } from '@/components/shared';
 
@@ -38,7 +41,25 @@ export interface CockpitProps {
 }
 
 export default function Cockpit({ initialSource }: CockpitProps) {
-  const [source, setSource] = useState<DataSource>(initialSource ?? 'hardware');
+  const [profile, setProfile] = useState<OperatingProfile>(() => {
+    try {
+      const saved = window.localStorage.getItem('offgrid_gcs_profile_v1');
+      if (saved === 'gps_denied' || saved === 'gps_enabled' || saved === 'simulation') return saved;
+    } catch {
+      /* ignore */
+    }
+    return initialSource === 'simulation' ? 'simulation' : 'gps_denied';
+  });
+  const source: DataSource = profile === 'simulation' ? 'simulation' : 'hardware';
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('offgrid_gcs_profile_v1', profile);
+    } catch {
+      /* ignore */
+    }
+  }, [profile]);
+
   const [view, setView] = useState<CockpitView>('fly');
   const [simAvailable, setSimAvailable] = useState(true);
   const [logsOpen, setLogsOpen] = useState(false);
@@ -57,7 +78,8 @@ export default function Cockpit({ initialSource }: CockpitProps) {
   } = useMissionPlan();
 
   useEffect(() => {
-    if (initialSource) setSource(initialSource);
+    if (initialSource === 'simulation') setProfile('simulation');
+    else if (initialSource === 'hardware') setProfile((p) => (p === 'simulation' ? 'gps_denied' : p));
   }, [initialSource]);
 
   useEffect(() => {
@@ -66,9 +88,6 @@ export default function Cockpit({ initialSource }: CockpitProps) {
       .then((d) => {
         if (d && typeof d.sim_available === 'boolean') {
           setSimAvailable(d.sim_available);
-          if (!initialSource && d.sim_available) {
-            setSource('simulation');
-          }
         }
       })
       .catch(() => {});
@@ -176,7 +195,7 @@ export default function Cockpit({ initialSource }: CockpitProps) {
   return (
     <div
       className="flex flex-col h-screen w-screen overflow-hidden"
-      style={{ background: '#F4F6F8', color: '#0F172A', fontFamily: 'IBM Plex Sans, sans-serif' }}
+      style={{ background: '#0B0C10', color: '#C5C6C7', fontFamily: 'IBM Plex Sans, sans-serif' }}
     >
       {source === 'simulation' ? <SimBackendMount /> : <HwBackendMount />}
 
@@ -208,14 +227,16 @@ export default function Cockpit({ initialSource }: CockpitProps) {
 
       {view === 'fly' && (
         <FlyView
+          key={`fly-${profile}`}
+          profile={profile}
           source={source}
           canSwitchSource={canSwitchSource}
           onToggleSource={() => {
             if (!canSwitchSource) {
-              showNotice('Stop vehicle/simulation before switching operating source.');
+              showNotice('Stop vehicle/simulation before switching operating profile.');
               return;
             }
-            setSource((s) => (s === 'simulation' ? 'hardware' : 'simulation'));
+            setProfile((p) => (p === 'simulation' ? 'gps_denied' : 'simulation'));
           }}
           drone={drone}
           map={map}
@@ -256,6 +277,8 @@ export default function Cockpit({ initialSource }: CockpitProps) {
 
       {view === 'plan' && (
         <PlanView
+          key={`plan-${profile}`}
+          profile={profile}
           arena={arena}
           map={map}
           drone={drone}
@@ -271,9 +294,28 @@ export default function Cockpit({ initialSource }: CockpitProps) {
         />
       )}
 
+      {view === 'setup' && (
+        <SetupView
+          key={`setup-${profile}`}
+          profile={profile}
+          drone={drone}
+          hwConnected={hwState === 'CONNECTED'}
+          armed={hwArmed}
+          links={hwLinks}
+          onOpenConnect={() => setConnectOpen(true)}
+          onOpenParams={() => setView('params')}
+          onNotice={showNotice}
+        />
+      )}
+
+      {view === 'params' && (
+        <ParamsView key={`params-${profile}`} profile={profile} onNotice={showNotice} />
+      )}
+
       {view === 'analyze' && (
         <AnalyzeView
-          source={source}
+          key={`analyze-${profile}`}
+          profile={profile}
           drone={drone}
           clearance={clearance}
           health={health}
@@ -283,12 +325,26 @@ export default function Cockpit({ initialSource }: CockpitProps) {
 
       {view === 'settings' && (
         <SettingsView
-          source={source}
+          key={`settings-${profile}`}
+          profile={profile}
           canSwitchSource={canSwitchSource}
-          onChangeSource={setSource}
+          onChangeProfile={(next) => {
+            setProfile(next);
+            setPendingConfirm(null);
+            showNotice(`Loaded ${next.replace('_', '-').toUpperCase()} stack & parameters.`);
+          }}
           links={hwLinks}
           onOpenConnectModal={() => setConnectOpen(true)}
         />
+      )}
+
+      {view !== 'fly' && notice && (
+        <div
+          className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-lg border text-[11px] font-mono font-semibold shadow-sm"
+          style={{ background: '#1F2833', borderColor: '#66FCF1', color: '#C5C6C7' }}
+        >
+          {notice}
+        </div>
       )}
 
       <ConnectDroneModal isOpen={isConnectOpen} onClose={() => setConnectOpen(false)} />
