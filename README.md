@@ -174,12 +174,6 @@ npm run build
   </a>
 </p>
 
-<p align="center">
-  <a href="https://github.com/satyamsrj/offgrid-gcs/stargazers">
-    <img src="https://img.shields.io/github/stars/satyamsrj/offgrid-gcs?style=social" alt="GitHub stars" />
-  </a>
-</p>
-
 <div align="right">
 
 [![][back-to-top]](#readme-top)
