@@ -44,8 +44,17 @@ except ImportError:  # scripts/setup_gcs.sh installs it; without it the radio li
     mavutil = None
 
 MAV_CMD_DO_SET_MODE = 176
+MAV_CMD_PREFLIGHT_CALIBRATION = 241
 MAV_CMD_USER_1 = 31010
 ACTION_CODE = {"takeoff": 1, "abort": 2, "land": 3}
+CAL_PARAMS: Dict[str, List[float]] = {
+    "gyro": [1, 0, 0, 0, 0, 0, 0],
+    "mag": [0, 1, 0, 0, 0, 0, 0],
+    "baro": [0, 0, 1, 0, 0, 0, 0],
+    "accel": [0, 0, 0, 0, 1, 0, 0],
+    "level": [0, 0, 0, 0, 2, 0, 0],
+    "airspeed": [0, 0, 0, 0, 0, 1, 0],
+}
 COMMANDER_COMPID = 240               # MAVROS's component id: the commander answers as MAVROS
 GCS_SYSID, GCS_COMPID = 254, 190     # this backend (QGroundControl uses 255)
 HEARTBEAT_STALE_S = 5.0              # a SiK radio at 57600 delivers PX4's 1 Hz heartbeat late
@@ -128,6 +137,9 @@ class RadioLink:
         self._stop = threading.Event()
         self._wlock = threading.Lock()
         self._raw: Dict[str, Any] = {}
+        self.params: Dict[str, Dict[str, Any]] = {}
+        self.param_count: int = 0
+        self.param_updated_at: float = 0.0
 
     # -- lifecycle --------------------------------------------------------------------------
 
@@ -178,6 +190,7 @@ class RadioLink:
         self.state, self.state_time = {}, 0.0
         self._last, self._raw, self._sv, self._acks = {}, {}, {}, {}
         self.survivors, self.rssi = [], None
+        self.params, self.param_count, self.param_updated_at = {}, 0, 0.0
 
     # -- reading -----------------------------------------------------------------------------
 
@@ -245,6 +258,37 @@ class RadioLink:
             r["local_position"] = [round(msg.y, 3), round(msg.x, 3), round(-msg.z, 3)]
             v = ned_to_world((0.0, 0.0, 0.0, self.T[3]), msg.vx, msg.vy, msg.vz)
             r["velocity"] = v
+        elif t == "GLOBAL_POSITION_INT":
+            self._last["gps"] = now
+            gps = dict(r.get("gps") or {})
+            gps.update({
+                "lat": round(msg.lat / 1e7, 7),
+                "lon": round(msg.lon / 1e7, 7),
+                "alt_msl": round(msg.alt / 1000.0, 2),
+                "alt_agl": round(msg.relative_alt / 1000.0, 2),
+                "hdg": round(msg.hdg / 100.0, 1) if msg.hdg != 65535 else None,
+                "vx": round(msg.vx / 100.0, 2),
+                "vy": round(msg.vy / 100.0, 2),
+                "vz": round(-msg.vz / 100.0, 2),
+            })
+            r["gps"] = gps
+        elif t == "GPS_RAW_INT":
+            self._last["gps_raw"] = now
+            gps = dict(r.get("gps") or {})
+            gps.update({
+                "fix_type": int(msg.fix_type),
+                "sats": int(msg.satellites_visible) if msg.satellites_visible != 255 else 0,
+                "hdop": round(msg.eph / 100.0, 2) if msg.eph != 65535 else None,
+            })
+            r["gps"] = gps
+        elif t == "HOME_POSITION":
+            gps = dict(r.get("gps") or {})
+            gps.update({
+                "home_lat": round(msg.latitude / 1e7, 7),
+                "home_lon": round(msg.longitude / 1e7, 7),
+                "home_alt": round(msg.altitude / 1000.0, 2),
+            })
+            r["gps"] = gps
         elif t == "SYS_STATUS":
             r["battery"] = {
                 "voltage": round(msg.voltage_battery / 1000.0, 2) if msg.voltage_battery not in (0, 65535) else None,
@@ -269,6 +313,19 @@ class RadioLink:
                 self.survivors = sorted(self._sv.values(), key=lambda s: s["id"])
         elif t == "COMMAND_ACK":
             self._acks[(int(msg.command), src_c)] = (int(msg.result), now)
+        elif t == "PARAM_VALUE":
+            raw_id = msg.param_id
+            name = raw_id.decode("utf-8", errors="ignore").rstrip("\x00") if isinstance(raw_id, (bytes, bytearray)) else str(raw_id).rstrip("\x00")
+            if name:
+                self.params[name] = {
+                    "name": name,
+                    "value": float(msg.param_value),
+                    "type": int(msg.param_type),
+                    "index": int(msg.param_index),
+                    "count": int(msg.param_count),
+                }
+                self.param_count = int(msg.param_count)
+                self.param_updated_at = now
         elif t == "RADIO_STATUS":
             self.rssi = {"rssi": msg.rssi, "remrssi": msg.remrssi, "noise": msg.noise,
                          "remnoise": msg.remnoise}
@@ -295,6 +352,7 @@ class RadioLink:
                 "connected": now - hb < HEARTBEAT_STALE_S, "armed": armed,
                 "mode": r.get("mode"), "system_status": r.get("system_status")},
             "battery": r.get("battery"), "edm_state": r.get("edm_state"), "coverage": None,
+            "gps": r.get("gps"),
             "exploration_done": False,
             "age": {k: round(now - v, 2) for k, v in self._last.items()},
             "camera_fps": 0.0, "detect_fps": 0.0, "detect_latency_ms": None, "detect_count": 0,
@@ -359,3 +417,45 @@ class RadioLink:
             return True, "%s accepted by the onboard commander (radio)" % action
         return False, ("%s refused by the onboard commander (radio); its reason arrives as a "
                        "NIDAR message" % action)
+
+    def request_params(self) -> Tuple[bool, str]:
+        """Send MAVLink PARAM_REQUEST_LIST to PX4 (component 1)."""
+        if not self.connected:
+            return False, "No active MAVLink vehicle link."
+        self._send(lambda m: m.param_request_list_send(self._fc_sysid, 1))
+        return True, "PARAM_REQUEST_LIST sent to PX4."
+
+    def set_param(self, name: str, value: float, param_type: int = 9, timeout: float = 3.0) -> Tuple[bool, str]:
+        """Send MAVLink PARAM_SET and wait for matching PARAM_VALUE echo."""
+        if not self.connected:
+            return False, "No active MAVLink vehicle link."
+        clean = name.strip()
+        if not clean or len(clean) > 16:
+            return False, "PX4 parameter name must be 1..16 ASCII characters."
+        before = self.param_updated_at
+        self._send(lambda m: m.param_set_send(
+            self._fc_sysid, 1, clean.encode("ascii"), float(value), int(param_type)
+        ))
+        t0 = time.time()
+        while time.time() - t0 < timeout:
+            p = self.params.get(clean)
+            if p is not None and self.param_updated_at > before:
+                return True, f"{clean} updated to {p['value']}"
+            time.sleep(0.05)
+        return False, f"No PARAM_VALUE confirmation for {clean} within {timeout:.0f}s."
+
+    def calibrate(self, sensor: str) -> Tuple[bool, str]:
+        """Trigger PX4 MAV_CMD_PREFLIGHT_CALIBRATION on the flight controller."""
+        if not self.connected:
+            return False, "No active MAVLink vehicle link."
+        if bool(self._raw.get("armed")):
+            return False, "Refusing calibration while vehicle is armed."
+        slot = CAL_PARAMS.get(sensor)
+        if slot is None:
+            return False, f"Unknown calibration sensor '{sensor}'."
+        res, why = self._command(1, MAV_CMD_PREFLIGHT_CALIBRATION, slot, 3.0)
+        if res is None:
+            return False, f"Calibration ({sensor}): {why}"
+        if res == 0:
+            return True, f"PX4 accepted {sensor} calibration command. Watch Vehicle Messages for progress."
+        return False, f"PX4 refused {sensor} calibration (MAV_RESULT={res})."
