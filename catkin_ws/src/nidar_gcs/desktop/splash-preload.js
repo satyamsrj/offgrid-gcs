@@ -2,8 +2,9 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('splashAPI', {
   onStatus: (cb) => {
-    const handler = (_event, data) => cb(data);
-    ipcRenderer.on('boot-status', handler);
-    return () => ipcRenderer.removeListener('boot-status', handler);
+    const listener = (_event, data) => cb(data);
+    ipcRenderer.on('boot-status', listener);
+    return () => ipcRenderer.removeListener('boot-status', listener);
   },
+  skip: () => ipcRenderer.send('splash-skip'),
 });
