@@ -29,16 +29,17 @@ interface TelemetryChartsProps {
   drone: DroneState;
   clearance: WallClearance | null;
   accent?: string;
+  hideClearance?: boolean;
 }
 
 type Channel = 'altitude' | 'speed' | 'battery' | 'clearance' | 'attitude';
 
 const CHANNELS: { id: Channel; label: string; color: string; unit: string }[] = [
-  { id: 'altitude',  label: 'ALTITUDE (Z)',    color: '#0D9488', unit: 'm' },
-  { id: 'speed',     label: 'GROUND SPEED',    color: '#059669', unit: 'm/s' },
-  { id: 'battery',   label: 'BATTERY %',       color: '#D97706', unit: '%' },
+  { id: 'altitude',  label: 'ALTITUDE (Z)',    color: '#66FCF1', unit: 'm' },
+  { id: 'speed',     label: 'GROUND SPEED',    color: '#34D399', unit: 'm/s' },
+  { id: 'battery',   label: 'BATTERY %',       color: '#F59E0B', unit: '%' },
   { id: 'clearance', label: 'WALL CLEARANCE',  color: '#0284C7', unit: 'm' },
-  { id: 'attitude',  label: 'ATTITUDE R/P',    color: '#0D9488', unit: 'deg' },
+  { id: 'attitude',  label: 'ATTITUDE R/P',    color: '#66FCF1', unit: 'deg' },
 ];
 
 const MAX_SAMPLES = 140;
@@ -47,11 +48,13 @@ const RAD2DEG = 180 / Math.PI;
 export const TelemetryCharts = memo(function TelemetryCharts({
   drone,
   clearance,
-  accent = '#0D9488',
+  accent = '#66FCF1',
+  hideClearance = false,
 }: TelemetryChartsProps) {
   const [samples, setSamples] = useState<TelemetrySample[]>([]);
   const [paused, setPaused] = useState(false);
   const [channel, setChannel] = useState<Channel>('altitude');
+  const visibleChannels = hideClearance ? CHANNELS.filter((c) => c.id !== 'clearance') : CHANNELS;
 
   const hasTelemetry =
     drone.position.z !== null ||
@@ -114,14 +117,14 @@ export const TelemetryCharts = memo(function TelemetryCharts({
       : 'rollDeg';
 
   return (
-    <div className="flex flex-col w-full h-full rounded-lg overflow-hidden border" style={{ background: '#FFFFFF', borderColor: '#E2E8F0', boxShadow: '0 1px 3px rgba(15, 23, 42, 0.06)' }}>
+    <div className="flex flex-col w-full h-full rounded-lg overflow-hidden border" style={{ background: '#1F2833', borderColor: '#2D3A47', boxShadow: '0 1px 3px rgba(0, 0, 0, 0.06)' }}>
       {/* Channel Selector Toolbar */}
       <div
         className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b"
-        style={{ borderColor: '#E2E8F0', background: '#F8FAFC' }}
+        style={{ borderColor: '#2D3A47', background: '#141A22' }}
       >
         <div className="flex flex-wrap items-center gap-1.5">
-          {CHANNELS.map((c) => {
+          {visibleChannels.map((c) => {
             const active = c.id === channel;
             return (
               <button
@@ -130,9 +133,9 @@ export const TelemetryCharts = memo(function TelemetryCharts({
                 onClick={() => setChannel(c.id)}
                 className="px-2.5 py-1 rounded text-[10px] font-mono uppercase tracking-wider border transition-colors"
                 style={{
-                  borderColor: active ? c.color : '#E2E8F0',
-                  color: active ? c.color : '#475569',
-                  background: active ? `${c.color}16` : '#FFFFFF',
+                  borderColor: active ? c.color : '#2D3A47',
+                  color: active ? c.color : '#9EA4AA',
+                  background: active ? `${c.color}16` : '#1F2833',
                   fontWeight: active ? 600 : 500,
                 }}
               >
@@ -151,9 +154,9 @@ export const TelemetryCharts = memo(function TelemetryCharts({
             onClick={() => setPaused((p) => !p)}
             className="flex items-center gap-1 px-2 py-1 rounded text-[9px] font-mono uppercase border"
             style={{
-              borderColor: '#E2E8F0',
-              color: paused ? '#D97706' : '#475569',
-              background: '#FFFFFF',
+              borderColor: '#2D3A47',
+              color: paused ? '#F59E0B' : '#9EA4AA',
+              background: '#1F2833',
             }}
           >
             {paused ? <Play size={10} /> : <Pause size={10} />}
@@ -162,8 +165,8 @@ export const TelemetryCharts = memo(function TelemetryCharts({
           <button
             type="button"
             onClick={() => setSamples([])}
-            className="flex items-center gap-1 px-2 py-1 rounded text-[9px] font-mono uppercase border text-[#475569] hover:text-text"
-            style={{ borderColor: '#E2E8F0', background: '#FFFFFF' }}
+            className="flex items-center gap-1 px-2 py-1 rounded text-[9px] font-mono uppercase border text-[#9EA4AA] hover:text-text"
+            style={{ borderColor: '#2D3A47', background: '#1F2833' }}
           >
             <Trash2 size={10} />
             CLEAR
@@ -174,9 +177,9 @@ export const TelemetryCharts = memo(function TelemetryCharts({
       {/* Main Chart Body */}
       <div className="flex-1 p-4 min-h-0">
         {samples.length < 2 ? (
-          <div className="w-full h-full rounded-md flex flex-col items-center justify-center text-center gap-2 border border-dashed" style={{ borderColor: '#CBD5E1', background: '#F8FAFC' }}>
+          <div className="w-full h-full rounded-md flex flex-col items-center justify-center text-center gap-2 border border-dashed" style={{ borderColor: '#3E5161', background: '#141A22' }}>
             <Activity size={24} color={accent} className="opacity-80" />
-            <div className="text-[11px] font-mono font-semibold uppercase tracking-[0.18em] text-[#0F172A]">
+            <div className="text-[11px] font-mono font-semibold uppercase tracking-[0.18em] text-[#C5C6C7]">
               AWAITING LIVE TELEMETRY STREAM
             </div>
             <p className="text-[10px] font-mono text-muted max-w-md leading-relaxed">
@@ -186,13 +189,13 @@ export const TelemetryCharts = memo(function TelemetryCharts({
         ) : channel === 'attitude' ? (
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={samples} margin={{ top: 10, right: 16, left: 0, bottom: 0 }}>
-              <CartesianGrid stroke="#E2E8F0" strokeDasharray="3 3" />
-              <XAxis dataKey="tLabel" stroke="#64748B" tick={{ fill: '#64748B', fontSize: 10 }} minTickGap={24} />
-              <YAxis stroke="#64748B" tick={{ fill: '#64748B', fontSize: 10 }} width={46} unit="°" />
+              <CartesianGrid stroke="#2D3A47" strokeDasharray="3 3" />
+              <XAxis dataKey="tLabel" stroke="#7C848D" tick={{ fill: '#7C848D', fontSize: 10 }} minTickGap={24} />
+              <YAxis stroke="#7C848D" tick={{ fill: '#7C848D', fontSize: 10 }} width={46} unit="°" />
               <Tooltip
-                contentStyle={{ background: '#FFFFFF', border: '1px solid #CBD5E1', fontSize: 11, fontFamily: 'JetBrains Mono, monospace', color: '#0F172A' }}
+                contentStyle={{ background: '#1F2833', border: '1px solid #3E5161', fontSize: 11, fontFamily: 'JetBrains Mono, monospace', color: '#C5C6C7' }}
               />
-              <Line type="monotone" dataKey="rollDeg" name="Roll (deg)" stroke="#0D9488" strokeWidth={2} dot={false} isAnimationActive={false} />
+              <Line type="monotone" dataKey="rollDeg" name="Roll (deg)" stroke="#66FCF1" strokeWidth={2} dot={false} isAnimationActive={false} />
               <Line type="monotone" dataKey="pitchDeg" name="Pitch (deg)" stroke="#0284C7" strokeWidth={2} dot={false} isAnimationActive={false} />
             </LineChart>
           </ResponsiveContainer>
@@ -207,18 +210,18 @@ export const TelemetryCharts = memo(function TelemetryCharts({
                       <stop offset="95%" stopColor={activeMeta.color} stopOpacity={0.02} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid stroke="#E2E8F0" strokeDasharray="3 3" />
-                  <XAxis dataKey="tLabel" stroke="#64748B" tick={{ fill: '#64748B', fontSize: 10 }} minTickGap={24} />
-                  <YAxis stroke="#64748B" tick={{ fill: '#64748B', fontSize: 10 }} width={46} unit={` ${activeMeta.unit}`} />
+                  <CartesianGrid stroke="#2D3A47" strokeDasharray="3 3" />
+                  <XAxis dataKey="tLabel" stroke="#7C848D" tick={{ fill: '#7C848D', fontSize: 10 }} minTickGap={24} />
+                  <YAxis stroke="#7C848D" tick={{ fill: '#7C848D', fontSize: 10 }} width={46} unit={` ${activeMeta.unit}`} />
                   <Tooltip
                     contentStyle={{
-                      background: '#FFFFFF',
+                      background: '#1F2833',
                       border: `1px solid ${activeMeta.color}`,
                       fontSize: 11,
                       fontFamily: 'JetBrains Mono, monospace',
-                      color: '#0F172A',
+                      color: '#C5C6C7',
                     }}
-                    labelStyle={{ color: '#64748B' }}
+                    labelStyle={{ color: '#7C848D' }}
                   />
                   <Area
                     type="monotone"
@@ -234,20 +237,20 @@ export const TelemetryCharts = memo(function TelemetryCharts({
               </ResponsiveContainer>
             </div>
 
-            <div className="h-28 border-t pt-2" style={{ borderColor: '#E2E8F0' }}>
+            <div className="h-28 border-t pt-2" style={{ borderColor: '#2D3A47' }}>
               <div className="text-[9px] font-mono uppercase tracking-widest text-muted mb-1">
                 ALTITUDE (TEAL) VS GROUND SPEED (EMERALD)
               </div>
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={samples} margin={{ top: 4, right: 16, left: 0, bottom: 0 }}>
-                  <CartesianGrid stroke="#E2E8F0" strokeDasharray="3 3" />
+                  <CartesianGrid stroke="#2D3A47" strokeDasharray="3 3" />
                   <XAxis dataKey="tLabel" hide />
-                  <YAxis stroke="#64748B" tick={{ fill: '#64748B', fontSize: 9 }} width={40} />
+                  <YAxis stroke="#7C848D" tick={{ fill: '#7C848D', fontSize: 9 }} width={40} />
                   <Tooltip
-                    contentStyle={{ background: '#FFFFFF', border: '1px solid #CBD5E1', fontSize: 10, fontFamily: 'JetBrains Mono, monospace', color: '#0F172A' }}
+                    contentStyle={{ background: '#1F2833', border: '1px solid #3E5161', fontSize: 10, fontFamily: 'JetBrains Mono, monospace', color: '#C5C6C7' }}
                   />
-                  <Line type="monotone" dataKey="alt" name="Altitude (m)" stroke="#0D9488" strokeWidth={1.6} dot={false} isAnimationActive={false} connectNulls />
-                  <Line type="monotone" dataKey="speed" name="Speed (m/s)" stroke="#059669" strokeWidth={1.6} dot={false} isAnimationActive={false} connectNulls />
+                  <Line type="monotone" dataKey="alt" name="Altitude (m)" stroke="#66FCF1" strokeWidth={1.6} dot={false} isAnimationActive={false} connectNulls />
+                  <Line type="monotone" dataKey="speed" name="Speed (m/s)" stroke="#34D399" strokeWidth={1.6} dot={false} isAnimationActive={false} connectNulls />
                 </LineChart>
               </ResponsiveContainer>
             </div>
