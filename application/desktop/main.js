@@ -320,13 +320,7 @@ app.whenReady().then(async () => {
 
   try {
     await createSplashWindow();
-    const minSplash = new Promise((resolve) => {
-      const timer = setTimeout(resolve, 3500);
-      ipcMain.once('splash-skip', () => {
-        clearTimeout(timer);
-        resolve();
-      });
-    });
+    const minSplash = new Promise((resolve) => setTimeout(resolve, 4200));
 
     sendSplashStatus({ step: 1, progress: 22, text: 'Binding loopback port...' });
     backendPort = await findFreePort();
