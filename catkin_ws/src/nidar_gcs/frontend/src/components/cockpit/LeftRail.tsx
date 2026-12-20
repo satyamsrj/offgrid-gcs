@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import {
-  Box, Home, Pause, Play, PlaneLanding, PlaneTakeoff, Radio, Wifi,
+  Home, Pause, Play, PlaneLanding, PlaneTakeoff, Radio, Wifi,
 } from 'lucide-react';
 import type { DataSource } from './cockpitTypes';
 import type { PendingConfirmation } from '@/components/shared';
@@ -32,8 +32,8 @@ export const LeftRail = memo(function LeftRail({
   hwConnected,
   armed,
   readyForTakeoff,
-  show3D,
-  onToggle3D,
+  show3D: _show3D,
+  onToggle3D: _onToggle3D,
   onOpenConnect,
   onRequestConfirm,
   onSimControl,
@@ -51,7 +51,7 @@ export const LeftRail = memo(function LeftRail({
     onClick: () => void,
     opts?: { accent?: string; active?: boolean; disabled?: boolean; title?: string }
   ) => {
-    const color = opts?.disabled ? '#94A3B8' : opts?.accent ?? '#475569';
+    const color = opts?.disabled ? '#94A3B8' : opts?.accent ?? '#9EA4AA';
     return (
       <button
         key={key}
@@ -59,10 +59,10 @@ export const LeftRail = memo(function LeftRail({
         onClick={onClick}
         disabled={opts?.disabled}
         title={opts?.title ?? label}
-        className="w-12 h-12 rounded-lg flex flex-col items-center justify-center gap-0.5 transition-all border disabled:cursor-not-allowed disabled:opacity-45 hover:bg-[#EEF2F6]"
+        className="w-12 h-12 rounded-lg flex flex-col items-center justify-center gap-0.5 transition-all border disabled:cursor-not-allowed disabled:opacity-45 hover:bg-[#263240]"
         style={{
-          background: opts?.active ? 'rgba(13, 148, 136, 0.10)' : '#FFFFFF',
-          borderColor: opts?.active ? '#0D9488' : '#E2E8F0',
+          background: opts?.active ? 'rgba(102, 252, 241, 0.10)' : '#1F2833',
+          borderColor: opts?.active ? '#66FCF1' : '#2D3A47',
           color,
         }}
       >
@@ -111,7 +111,7 @@ export const LeftRail = memo(function LeftRail({
               }
             },
             {
-              accent: isHw ? (readyForTakeoff ? '#059669' : '#0D9488') : '#059669',
+              accent: isHw ? (readyForTakeoff ? '#34D399' : '#66FCF1') : '#34D399',
               title: isHw ? 'Takeoff (triggers Slide-to-Confirm)' : 'Start Simulation Stack',
             }
           )
@@ -128,7 +128,7 @@ export const LeftRail = memo(function LeftRail({
                 onConfirm: () => (isHw ? onHwCommand('land') : onSimControl('reset')),
               });
             },
-            { accent: '#D97706', active: true, title: 'Land vehicle immediately' }
+            { accent: '#F59E0B', active: true, title: 'Land vehicle immediately' }
           )}
 
       {/* 2. Return to Origin / Reset */}
@@ -148,7 +148,7 @@ export const LeftRail = memo(function LeftRail({
           });
         },
         {
-          accent: '#475569',
+          accent: '#9EA4AA',
           disabled: isHw ? !hwConnected : false,
           title: isHw ? 'Return to Origin / Safe Abort' : 'Stop & reset simulation',
         }
@@ -172,36 +172,25 @@ export const LeftRail = memo(function LeftRail({
         },
         {
           active: simState === 'PAUSED',
-          accent: simState === 'PAUSED' ? '#D97706' : '#475569',
+          accent: simState === 'PAUSED' ? '#F59E0B' : '#9EA4AA',
           disabled: isHw && !hwConnected,
           title: isHw ? 'Hold position in place' : (simState === 'PAUSED' ? 'Resume Gazebo physics' : 'Pause Gazebo physics'),
         }
       )}
 
-      {/* 4. Link / 3D Stage */}
-      {isHw
-        ? railBtn(
-            'connect',
-            <Wifi size={18} />,
-            hwConnected ? 'Links' : 'Connect',
-            onOpenConnect,
-            {
-              accent: hwConnected ? '#059669' : '#0D9488',
-              active: !hwConnected,
-              title: 'Open Wi-Fi ROS & Telemetry Radio Connection Dialog',
-            }
-          )
-        : railBtn(
-            'view3d',
-            <Box size={18} />,
-            show3D ? '2D Map' : '3D Sim',
-            onToggle3D,
-            {
-              active: show3D,
-              accent: '#0D9488',
-              title: 'Switch Center Canvas between 2D Occupancy Grid & 3D Tactical Arena',
-            }
-          )}
+      {/* 4. Hardware Connect (only in hardware profiles) */}
+      {isHw &&
+        railBtn(
+          'connect',
+          <Wifi size={18} />,
+          hwConnected ? 'Links' : 'Connect',
+          onOpenConnect,
+          {
+            accent: hwConnected ? '#34D399' : '#66FCF1',
+            active: !hwConnected,
+            title: 'Open Wi-Fi ROS & Telemetry Radio Connection',
+          }
+        )}
 
       {/* 5. Sim / Hardware Source Toggle (only when disarmed/stopped) */}
       {canSwitchSource &&
@@ -211,7 +200,7 @@ export const LeftRail = memo(function LeftRail({
           isHw ? 'To Sim' : 'To HW',
           onToggleSource,
           {
-            accent: '#0D9488',
+            accent: '#66FCF1',
             title: isHw ? 'Switch OffGrid GCS telemetry source to Simulation' : 'Switch OffGrid GCS telemetry source to Real Hardware',
           }
         )}
