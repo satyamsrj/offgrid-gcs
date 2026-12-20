@@ -700,6 +700,354 @@ async def control_camera(body: dict[str, Any]) -> dict[str, Any]:
 
 
 
+# ─── PX4 Parameters & Vehicle Calibration Endpoints ──────────
+
+import base64
+import hashlib
+import json as _json
+import re as _re
+from pathlib import Path as _Path
+
+_PX4_PARAM_DEFINE_RE = _re.compile(
+    r"PARAM_DEFINE_(INT32|FLOAT)\s*\(\s*([A-Z0-9_]+)\s*,\s*([^)]+?)\s*\)"
+)
+_PX4_CATALOG_CACHE: dict[str, Any] | None = None
+_FW_UPLOAD_DIR = _Path(settings.BACKEND_DIR if hasattr(settings, "BACKEND_DIR") else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))) / "uploads" / "firmware"
+
+
+def _parse_px4_params_file(path: str) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    with open(path, "r", encoding="utf-8") as fh:
+        for raw in fh:
+            line = raw.strip()
+            if not line or line.startswith("#"):
+                continue
+            parts = line.split()
+            if len(parts) < 5:
+                continue
+            veh_id, comp_id, name, val_str, type_str = parts[:5]
+            try:
+                val: float | int = int(val_str) if int(type_str) == 6 and "." not in val_str else float(val_str)
+                ptype = int(type_str)
+            except ValueError:
+                continue
+            rows.append({
+                "vehicle_id": int(veh_id),
+                "component_id": int(comp_id),
+                "name": name,
+                "value": val,
+                "type": ptype,
+                "group": name.split("_", 1)[0] if "_" in name else "OTHER",
+            })
+    return rows
+
+
+def _load_px4_catalog() -> dict[str, Any]:
+    """Parse real PARAM_DEFINE_* entries from vendored PX4 source + overlay repo baseline file."""
+    global _PX4_CATALOG_CACHE
+    if _PX4_CATALOG_CACHE is not None:
+        return _PX4_CATALOG_CACHE
+
+    by_name: dict[str, dict[str, Any]] = {}
+    px4_src = _Path(settings.NIDAR_ROOT) / "simulation" / "PX4-Autopilot-v1.14.3" / "src"
+    if px4_src.is_dir():
+        for p in px4_src.rglob("*_params.c"):
+            try:
+                txt = p.read_text(encoding="utf-8", errors="ignore")
+            except OSError:
+                continue
+            for typ, name, raw_val in _PX4_PARAM_DEFINE_RE.findall(txt):
+                cleaned = raw_val.strip().rstrip("fF").replace("(", "").replace(")", "")
+                ptype = 6 if typ == "INT32" else 9
+                try:
+                    val: int | float = int(cleaned, 0) if ptype == 6 else float(cleaned)
+                except ValueError:
+                    continue
+                by_name[name] = {
+                    "name": name,
+                    "value": val,
+                    "default_value": val,
+                    "type": ptype,
+                    "group": name.split("_", 1)[0] if "_" in name else "OTHER",
+                    "source": "PX4_SOURCE",
+                    "overridden": False,
+                }
+
+    params_path = os.path.join(settings.NIDAR_ROOT, "fc_params", "nidar_fc_load.params")
+    override_count = 0
+    if os.path.isfile(params_path):
+        for row in _parse_px4_params_file(params_path):
+            name = row["name"]
+            existing = by_name.get(name)
+            by_name[name] = {
+                "name": name,
+                "value": row["value"],
+                "default_value": existing["default_value"] if existing else row["value"],
+                "type": row["type"],
+                "group": row["group"],
+                "source": "REPO_OVERRIDE",
+                "overridden": True,
+            }
+            override_count += 1
+
+    items = sorted(by_name.values(), key=lambda x: x["name"])
+    _PX4_CATALOG_CACHE = {
+        "ok": True,
+        "source_type": "PX4_SOURCE_PLUS_REPO_BASELINE",
+        "source_file": "simulation/PX4-Autopilot-v1.14.3/src + fc_params/nidar_fc_load.params",
+        "firmware": "PX4 v1.16.2 / v1.14.3 catalog",
+        "count": len(items),
+        "override_count": override_count,
+        "params": items,
+    }
+    return _PX4_CATALOG_CACHE
+
+
+@app.get("/api/px4/params/catalog")
+async def get_px4_params_catalog() -> dict[str, Any]:
+    """Return full real PX4 parameter catalog parsed from vendored PX4 source + repo overrides."""
+    return _load_px4_catalog()
+
+
+@app.get("/api/px4/ports")
+async def get_px4_serial_ports() -> dict[str, Any]:
+    """Return real USB / serial COM ports detected on this machine."""
+    from app.services.hardware_service import serial_ports
+    ports = serial_ports()
+    return {"ok": True, "count": len(ports), "ports": ports}
+
+
+@app.get("/api/px4/firmware/list")
+async def list_staged_firmware() -> dict[str, Any]:
+    """List uploaded firmware files staged locally for flashing."""
+    items: list[dict[str, Any]] = []
+    if _FW_UPLOAD_DIR.is_dir():
+        for p in sorted(_FW_UPLOAD_DIR.iterdir(), key=lambda f: f.stat().st_mtime, reverse=True):
+            if not p.is_file() or p.suffix.lower() not in (".px4", ".apj", ".bin"):
+                continue
+            raw = p.read_bytes()
+            sha = hashlib.sha256(raw).hexdigest()[:16]
+            meta: dict[str, Any] = {}
+            if p.suffix.lower() in (".px4", ".apj"):
+                try:
+                    parsed = _json.loads(raw.decode("utf-8", errors="ignore"))
+                    meta = {
+                        "board_id": parsed.get("board_id"),
+                        "summary": parsed.get("summary") or parsed.get("description"),
+                        "image_size": parsed.get("image_size"),
+                        "git_identity": parsed.get("git_identity"),
+                    }
+                except Exception:
+                    pass
+            items.append({
+                "name": p.name,
+                "size_bytes": len(raw),
+                "sha256_short": sha,
+                **meta,
+            })
+    return {"ok": True, "count": len(items), "files": items}
+
+
+@app.post("/api/px4/firmware/upload")
+async def upload_px4_firmware(body: dict[str, Any]) -> Any:
+    """Upload and validate a real .px4 / .apj / .bin firmware image (base64 JSON payload)."""
+    name = os.path.basename(str(body.get("name", "")).strip())
+    data_b64 = str(body.get("data_b64", "")).strip()
+    if not name or _Path(name).suffix.lower() not in (".px4", ".apj", ".bin"):
+        return JSONResponse(status_code=400, content={"ok": False, "detail": "File must be .px4, .apj, or .bin."})
+    if not data_b64:
+        return JSONResponse(status_code=400, content={"ok": False, "detail": "Empty firmware payload."})
+    try:
+        raw = base64.b64decode(data_b64, validate=True)
+    except Exception:
+        return JSONResponse(status_code=400, content={"ok": False, "detail": "Invalid base64 firmware data."})
+    if len(raw) == 0 or len(raw) > 25 * 1024 * 1024:
+        return JSONResponse(status_code=400, content={"ok": False, "detail": "Firmware size must be between 1 byte and 25 MB."})
+
+    _FW_UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+    dest = _FW_UPLOAD_DIR / name
+    dest.write_bytes(raw)
+    sha = hashlib.sha256(raw).hexdigest()[:16]
+
+    meta: dict[str, Any] = {}
+    if dest.suffix.lower() in (".px4", ".apj"):
+        try:
+            parsed = _json.loads(raw.decode("utf-8", errors="ignore"))
+            meta = {
+                "board_id": parsed.get("board_id"),
+                "summary": parsed.get("summary") or parsed.get("description"),
+                "image_size": parsed.get("image_size"),
+                "git_identity": parsed.get("git_identity"),
+            }
+        except Exception:
+            pass
+
+    return {
+        "ok": True,
+        "name": name,
+        "size_bytes": len(raw),
+        "sha256_short": sha,
+        **meta,
+        "detail": f"Staged {name} ({len(raw) // 1024} KB, SHA-256 {sha}).",
+    }
+
+
+@app.get("/api/px4/params/file")
+async def get_px4_params_file() -> Any:
+    """Return the real repo PX4 baseline parameter file (fc_params/nidar_fc_load.params)."""
+    params_path = os.path.join(settings.NIDAR_ROOT, "fc_params", "nidar_fc_load.params")
+    if not os.path.isfile(params_path):
+        return JSONResponse(
+            status_code=404,
+            content={"ok": False, "source": "SOURCE_UNAVAILABLE", "detail": f"File not found: {params_path}"},
+        )
+    params = _parse_px4_params_file(params_path)
+    return {
+        "ok": True,
+        "source_type": "REPO_BASELINE_FILE",
+        "source_file": "fc_params/nidar_fc_load.params",
+        "firmware": "PX4 v1.16.2",
+        "count": len(params),
+        "params": params,
+    }
+
+
+@app.get("/api/px4/params/live")
+async def get_px4_params_live() -> dict[str, Any]:
+    """Return real MAVLink parameters received from PX4 over RadioLink."""
+    radio = hw_provider.radio if hw_provider is not None else None
+    if radio is None or not radio.connected:
+        return {
+            "ok": True,
+            "connected": False,
+            "expected_count": 0,
+            "received_count": 0,
+            "updated_at": 0.0,
+            "params": [],
+        }
+    items = sorted(radio.params.values(), key=lambda p: p["name"])
+    return {
+        "ok": True,
+        "connected": True,
+        "expected_count": radio.param_count,
+        "received_count": len(items),
+        "updated_at": radio.param_updated_at,
+        "params": [
+            {
+                **p,
+                "group": p["name"].split("_", 1)[0] if "_" in p["name"] else "OTHER",
+            }
+            for p in items
+        ],
+    }
+
+
+@app.post("/api/px4/params/refresh")
+async def refresh_px4_params() -> Any:
+    """Request full parameter list (PARAM_REQUEST_LIST) from connected PX4 FC."""
+    radio = hw_provider.radio if hw_provider is not None else None
+    if radio is None or not radio.connected:
+        return JSONResponse(
+            status_code=409,
+            content={"ok": False, "detail": "No active MAVLink vehicle link. Connect SiK Radio / UDP first."},
+        )
+    ok, detail = await asyncio.get_running_loop().run_in_executor(None, radio.request_params)
+    return JSONResponse(status_code=200 if ok else 409, content={"ok": ok, "detail": detail})
+
+
+@app.post("/api/px4/params/set")
+async def set_px4_param(body: dict[str, Any]) -> Any:
+    """Write a single parameter (PARAM_SET) to connected PX4 FC."""
+    name = str(body.get("name", "")).strip()
+    if not name or len(name) > 16:
+        return JSONResponse(status_code=400, content={"ok": False, "detail": "Parameter name must be 1..16 chars."})
+    try:
+        value = float(body["value"])
+        param_type = int(body.get("type", 9))
+    except (KeyError, TypeError, ValueError):
+        return JSONResponse(status_code=400, content={"ok": False, "detail": "Numeric 'value' is required."})
+    radio = hw_provider.radio if hw_provider is not None else None
+    if radio is None or not radio.connected:
+        return JSONResponse(
+            status_code=409,
+            content={"ok": False, "detail": "No active MAVLink vehicle link. Parameter write blocked."},
+        )
+    ok, detail = await asyncio.get_running_loop().run_in_executor(
+        None, lambda: radio.set_param(name, value, param_type)
+    )
+    return JSONResponse(status_code=200 if ok else 504, content={"ok": ok, "detail": detail})
+
+
+@app.post("/api/px4/calibrate")
+async def trigger_px4_calibration(body: dict[str, Any]) -> Any:
+    """Trigger PX4 MAV_CMD_PREFLIGHT_CALIBRATION on connected disarmed FC."""
+    sensor = str(body.get("sensor", "")).strip().lower()
+    if sensor not in ("gyro", "mag", "baro", "accel", "level", "airspeed"):
+        return JSONResponse(
+            status_code=400,
+            content={"ok": False, "detail": f"Unsupported sensor '{sensor}'."},
+        )
+    radio = hw_provider.radio if hw_provider is not None else None
+    if radio is None or not radio.connected:
+        return JSONResponse(
+            status_code=409,
+            content={"ok": False, "detail": "No active MAVLink vehicle link. Connect FC to calibrate."},
+        )
+    ok, detail = await asyncio.get_running_loop().run_in_executor(None, lambda: radio.calibrate(sensor))
+    return JSONResponse(status_code=200 if ok else 409, content={"ok": ok, "detail": detail})
+
+
+# ─── GPS Status & Offline Tile Cache Proxy Endpoints ────────
+
+@app.get("/api/gps/status")
+async def get_gps_status() -> dict[str, Any]:
+    """Return real MAVLink GPS fix metadata when connected (never synthetic)."""
+    radio = hw_provider.radio if hw_provider is not None else None
+    gps = radio.state.get("gps") if radio is not None and radio.connected else None
+    if not gps:
+        return {
+            "ok": True,
+            "connected": False,
+            "fix_type": 0,
+            "sats": 0,
+            "hdop": None,
+            "lat": None,
+            "lon": None,
+            "alt_msl": None,
+            "alt_agl": None,
+            "home_lat": None,
+            "home_lon": None,
+        }
+    return {"ok": True, "connected": True, **gps}
+
+
+@app.get("/api/tiles/stats")
+async def get_tile_cache_stats() -> dict[str, Any]:
+    from app.services.tile_cache import tile_cache_stats
+    return {"ok": True, **tile_cache_stats()}
+
+
+@app.get("/api/tiles/{layer}/{z}/{x}/{y}")
+async def serve_cached_tile(layer: str, z: int, x: int, y: int) -> Any:
+    """Serve cached satellite / street / dark / AWS Terrarium DEM terrain tiles."""
+    from fastapi.responses import Response
+    from app.services.tile_cache import fetch_cached_tile
+
+    data, media_type, from_cache = await asyncio.get_running_loop().run_in_executor(
+        None, lambda: fetch_cached_tile(layer, z, x, y)
+    )
+    if data is None:
+        return JSONResponse(status_code=503, content={"ok": False, "detail": "Tile unavailable offline."})
+    return Response(
+        content=data,
+        media_type=media_type,
+        headers={
+            "X-Tile-Cache": "HIT" if from_cache else "MISS",
+            "Cache-Control": "public, max-age=604800",
+        },
+    )
+
+
 # ─── Web UI (built frontend) ─────────────────────────────────
 # scripts/setup_gcs.sh builds the React app into frontend/dist; serving it from here means one
 # process and one port (http://localhost:8000) for the whole GCS. Registered last so every /api
