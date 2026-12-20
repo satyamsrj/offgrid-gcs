@@ -1,0 +1,22 @@
+export const GPS_ENABLED_CONFIG = {
+  id: 'gps_enabled' as const,
+  label: 'GPS-Enabled',
+  badge: 'GPS-ENABLED · 3D SATELLITE',
+  accent: '#34D399',
+  mapKind: 'satellite_3d' as const,
+  showWallClearance: false,
+  showGnss: true,
+  setupSections: [
+    'summary',
+    'firmware',
+    'sensors',
+    'actuators',
+    'escs',
+    'geofence',
+    'radio',
+    'modes',
+    'power',
+    'safety',
+    'airframe',
+  ] as const,
+};
