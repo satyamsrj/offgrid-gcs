@@ -10,11 +10,11 @@ import type { WallClearance } from '@/types';
  * guard's state chips and the closest approach of this flight. "--" while there is no data.
  */
 
-const GREEN = '#059669';
-const AMBER = '#D97706';
-const RED = '#DC2626';
-const CYAN = '#0D9488';
-const DIM = '#64748B';
+const GREEN = '#34D399';
+const AMBER = '#F59E0B';
+const RED = '#EF4444';
+const CYAN = '#66FCF1';
+const DIM = '#7C848D';
 
 function distColor(d: number, hard: number, slow: number): string {
   return d > slow ? GREEN : d >= hard ? AMBER : RED;
@@ -37,7 +37,7 @@ function Chip({ label, on, color }: { label: string; on: boolean; color: string 
       className="text-[9px] font-mono tracking-wider uppercase px-1.5 py-0.5 rounded-sm"
       style={on
         ? { color, border: `1px solid ${color}`, background: `${color}1A`, fontWeight: 600 }
-        : { color: DIM, border: '1px solid #E2E8F0', background: '#F8FAFC' }}
+        : { color: DIM, border: '1px solid #2D3A47', background: '#141A22' }}
     >
       {label}
     </span>
@@ -64,7 +64,7 @@ export function WallClearancePanel({ clearance: c, minD }: Props) {
   const bearing = live && c!.bear !== null ? c!.bear : null;
 
   return (
-    <div style={{ borderBottom: '1px solid #E2E8F0', background: '#FFFFFF' }}>
+    <div style={{ borderBottom: '1px solid #2D3A47', background: '#1F2833' }}>
       <PanelHeader
         title="WALL CLEARANCE"
         accent={CYAN}
@@ -90,10 +90,10 @@ export function WallClearancePanel({ clearance: c, minD }: Props) {
           <svg viewBox="0 0 100 100" width="92" height="92" role="img" aria-label="Wall distance per sector">
             <defs>
               <pattern id="wc-mem" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-                <line x1="0" y1="0" x2="0" y2="4" stroke="#0F172A" strokeWidth="1.2" opacity="0.45" />
+                <line x1="0" y1="0" x2="0" y2="4" stroke="#C5C6C7" strokeWidth="1.2" opacity="0.45" />
               </pattern>
             </defs>
-            <circle cx={CX} cy={CY} r={R1 + 1.5} fill="none" stroke="#CBD5E1" strokeWidth="0.8" />
+            <circle cx={CX} cy={CY} r={R1 + 1.5} fill="none" stroke="#3E5161" strokeWidth="0.8" />
             {Array.from({ length: 12 }, (_, i) => {
               const v = sec ? sec[i] : null;
               const fill = v === null || v === undefined ? '#F1F5F9' : distColor(v, hard, slow);
@@ -101,7 +101,7 @@ export function WallClearancePanel({ clearance: c, minD }: Props) {
               return (
                 <g key={i}>
                   <path d={wedge(i)} fill={fill} fillOpacity={v === null || v === undefined ? 1 : 0.85}
-                        stroke="#CBD5E1" strokeWidth="0.7" />
+                        stroke="#3E5161" strokeWidth="0.7" />
                   {fromMem && <path d={wedge(i)} fill="url(#wc-mem)" stroke={CYAN} strokeWidth="0.8" strokeDasharray="2 1.5" />}
                 </g>
               );
@@ -113,7 +113,7 @@ export function WallClearancePanel({ clearance: c, minD }: Props) {
             )}
             {/* vehicle, nose up */}
             <path d={`M ${CX} ${CY - 9} L ${CX + 5} ${CY + 6} L ${CX} ${CY + 3} L ${CX - 5} ${CY + 6} Z`}
-                  fill="#0F172A" />
+                  fill="#C5C6C7" />
           </svg>
         </div>
         <div className="flex flex-wrap gap-1 mt-2">
@@ -130,7 +130,7 @@ export function WallClearancePanel({ clearance: c, minD }: Props) {
             label="MIN THIS FLIGHT"
             value={minD !== null ? minD.toFixed(2) : '--'}
             unit={minD !== null ? 'm' : undefined}
-            color={minD !== null ? distColor(minD, hard, slow) : '#0F172A'}
+            color={minD !== null ? distColor(minD, hard, slow) : '#C5C6C7'}
           />
         </div>
         <p className="text-[9px] font-mono text-disabled leading-snug">
