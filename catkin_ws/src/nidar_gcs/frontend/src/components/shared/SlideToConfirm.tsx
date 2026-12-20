@@ -16,9 +16,9 @@ interface SlideToConfirmProps {
 }
 
 const SEVERITY_COLORS = {
-  nav:      { accent: '#0D9488', trackBg: 'rgba(13, 148, 136, 0.12)', border: '#0D9488' },
-  caution:  { accent: '#D97706', trackBg: 'rgba(217, 119, 6, 0.12)', border: '#D97706' },
-  critical: { accent: '#DC2626', trackBg: 'rgba(220, 38, 38, 0.12)', border: '#DC2626' },
+  nav:      { accent: '#66FCF1', trackBg: 'rgba(102, 252, 241, 0.12)', border: '#66FCF1' },
+  caution:  { accent: '#F59E0B', trackBg: 'rgba(217, 119, 6, 0.12)', border: '#F59E0B' },
+  critical: { accent: '#EF4444', trackBg: 'rgba(220, 38, 38, 0.12)', border: '#EF4444' },
 };
 
 export const SlideToConfirm = memo(function SlideToConfirm({ action, onCancel }: SlideToConfirmProps) {
@@ -83,7 +83,7 @@ export const SlideToConfirm = memo(function SlideToConfirm({ action, onCancel }:
           exit={{ opacity: 0, y: 14, scale: 0.97 }}
           transition={{ duration: 0.16, ease: 'easeOut' }}
           className="glass-panel rounded-lg p-2.5 w-[360px] max-w-[92vw]"
-          style={{ borderColor: theme.border, boxShadow: '0 4px 14px rgba(15, 23, 42, 0.12)' }}
+          style={{ borderColor: theme.border, boxShadow: '0 4px 14px rgba(0, 0, 0, 0.12)' }}
         >
           <div className="flex items-center justify-between gap-2 mb-2 px-0.5">
             <div className="flex items-center gap-2 min-w-0">
@@ -103,7 +103,7 @@ export const SlideToConfirm = memo(function SlideToConfirm({ action, onCancel }:
               type="button"
               onClick={onCancel}
               title="Cancel (Esc)"
-              className="w-6 h-6 rounded flex items-center justify-center text-muted hover:text-text hover:bg-[#EEF2F6] transition-colors shrink-0"
+              className="w-6 h-6 rounded flex items-center justify-center text-muted hover:text-text hover:bg-[#263240] transition-colors shrink-0"
             >
               <X size={13} />
             </button>
@@ -117,7 +117,7 @@ export const SlideToConfirm = memo(function SlideToConfirm({ action, onCancel }:
             onPointerCancel={onPointerUp}
             className="relative h-9 rounded-md overflow-hidden select-none touch-none cursor-grab active:cursor-grabbing flex items-center justify-center"
             style={{
-              background: '#F8FAFC',
+              background: '#141A22',
               border: `1px solid ${theme.border}`,
             }}
           >
@@ -139,7 +139,7 @@ export const SlideToConfirm = memo(function SlideToConfirm({ action, onCancel }:
               style={{
                 left: `calc(${pct * 100}% - ${pct * 38}px + 2px)`,
                 background: theme.accent,
-                color: '#FFFFFF',
+                color: '#0B0C10',
                 transition: dragging ? 'none' : 'left 200ms ease-out',
               }}
             >
