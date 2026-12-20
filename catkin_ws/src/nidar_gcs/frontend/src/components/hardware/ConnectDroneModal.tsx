@@ -40,8 +40,8 @@ function TabButton({ active, icon, label, onClick }: TabButtonProps) {
       onClick={onClick}
       className={`flex-1 flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-md text-[10px] tracking-wider border transition-all font-semibold ${
         active
-          ? 'border-[#0D9488] bg-[#0D9488]/10 text-[#0D9488]'
-          : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:border-[#CBD5E1]'
+          ? 'border-[#66FCF1] bg-[#66FCF1]/10 text-[#66FCF1]'
+          : 'border-[#2D3A47] bg-[#141A22] text-[#9EA4AA] hover:border-[#3E5161]'
       }`}
     >
       {icon}
@@ -132,35 +132,35 @@ export function ConnectDroneModal({ isOpen, onClose }: ConnectDroneModalProps) {
 
   if (!isOpen) return null;
 
-  const inputCls = 'w-full rounded-md bg-[#F8FAFC] border border-[#CBD5E1] focus:border-[#0D9488] px-3 py-2 text-xs font-mono text-[#0F172A] outline-none';
-  const labelCls = 'block text-[9px] font-bold text-[#64748B] uppercase tracking-widest mb-1';
+  const inputCls = 'w-full rounded-md bg-[#141A22] border border-[#3E5161] focus:border-[#66FCF1] px-3 py-2 text-xs font-mono text-[#C5C6C7] outline-none';
+  const labelCls = 'block text-[9px] font-bold text-[#7C848D] uppercase tracking-widest mb-1';
   const busy = isSubmitting || links.ros === 'CONNECTING' || links.radio === 'CONNECTING';
   const tabError = linkError && ((tab === 'wifi') === (linkError.link === 'ros')) ? linkError.message : null;
 
   const statusColor = (s: LinkStatus) =>
-    s === 'CONNECTED' ? '#059669' : s === 'DEGRADED' ? '#D97706' : s === 'CONNECTING' ? '#0D9488' : '#64748B';
+    s === 'CONNECTED' ? '#34D399' : s === 'DEGRADED' ? '#F59E0B' : s === 'CONNECTING' ? '#66FCF1' : '#7C848D';
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/35 backdrop-blur-sm">
       <div
-        className="w-full max-w-xl rounded-xl bg-white border border-[#E2E8F0] text-[#0F172A] font-mono shadow-xl flex flex-col max-h-[92vh] overflow-hidden"
+        className="w-full max-w-xl rounded-xl bg-[#1F2833] border border-[#2D3A47] text-[#C5C6C7] font-mono shadow-xl flex flex-col max-h-[92vh] overflow-hidden"
       >
         {/* Header */}
-        <div className="flex items-start justify-between p-5 border-b border-[#E2E8F0] bg-[#F8FAFC]">
+        <div className="flex items-start justify-between p-5 border-b border-[#2D3A47] bg-[#141A22]">
           <div>
             <div className="flex items-center gap-2.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#0D9488]" />
-              <h2 className="text-base font-black tracking-[0.16em] text-[#0F172A] uppercase">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#66FCF1]" />
+              <h2 className="text-base font-black tracking-[0.16em] text-[#C5C6C7] uppercase">
                 OFFGRID GCS · CONNECT VEHICLE
               </h2>
             </div>
-            <p className="text-[11px] text-[#64748B] mt-1 tracking-wide">
+            <p className="text-[11px] text-[#7C848D] mt-1 tracking-wide">
               Wi-Fi ROS for full telemetry/map; Telemetry radio as independent MAVLink link
             </p>
           </div>
           <button
             onClick={onClose}
-            className="text-[#64748B] hover:text-[#0F172A] p-1 rounded hover:bg-[#E2E8F0] transition-colors"
+            className="text-[#7C848D] hover:text-[#C5C6C7] p-1 rounded hover:bg-[#2D3A47] transition-colors"
             title="Close"
           >
             <X size={18} />
@@ -169,24 +169,24 @@ export function ConnectDroneModal({ isOpen, onClose }: ConnectDroneModalProps) {
 
         <form onSubmit={handleConnect} className="flex-1 overflow-y-auto p-5 space-y-5">
           {/* Both links, as they stand */}
-          <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] divide-y divide-[#E2E8F0] text-[10px]">
+          <div className="rounded-lg border border-[#2D3A47] bg-[#141A22] divide-y divide-[#2D3A47] text-[10px]">
             {([
               ['ros', 'WI-FI (ROS)', links.ros, null],
               ['radio', 'RADIO (MAVLINK)', links.radio, links.radioDevice],
             ] as [string, string, LinkStatus, string | null][]).map(([key, name, st, detail]) => (
               <div key={key} className="flex items-center gap-2 px-3 py-2">
                 <span className="w-2 h-2 rounded-full shrink-0" style={{ background: statusColor(st) }} />
-                <span className="font-bold tracking-wider text-[#0F172A] w-32">{name}</span>
+                <span className="font-bold tracking-wider text-[#C5C6C7] w-32">{name}</span>
                 <span className="font-semibold" style={{ color: statusColor(st) }}>{st}</span>
-                {detail && st !== 'DISCONNECTED' && <span className="text-[#64748B] truncate">{detail}</span>}
+                {detail && st !== 'DISCONNECTED' && <span className="text-[#7C848D] truncate">{detail}</span>}
                 {key === 'radio' && links.rssi && st === 'CONNECTED' && (
-                  <span className="text-[#64748B]">RSSI {links.rssi.rssi}/{links.rssi.remrssi}</span>
+                  <span className="text-[#7C848D]">RSSI {links.rssi.rssi}/{links.rssi.remrssi}</span>
                 )}
                 {st !== 'DISCONNECTED' && (
                   <button
                     type="button"
                     onClick={() => { void (key === 'radio' ? disconnectRadio() : disconnectWifi()); }}
-                    className="ml-auto flex items-center gap-1 text-[#64748B] hover:text-[#DC2626]"
+                    className="ml-auto flex items-center gap-1 text-[#7C848D] hover:text-[#EF4444]"
                     title={key === 'radio' ? 'Close the radio link' : 'Close the Wi-Fi link'}
                   >
                     <PowerOff size={10} /> CLOSE
@@ -252,7 +252,7 @@ export function ConnectDroneModal({ isOpen, onClose }: ConnectDroneModalProps) {
                   {BAUDS.map(b => <option key={b} value={b}>{b}</option>)}
                 </select>
               </div>
-              <label className="col-span-12 flex items-center gap-2 text-[10px] text-[#475569]">
+              <label className="col-span-12 flex items-center gap-2 text-[10px] text-[#9EA4AA]">
                 <input type="checkbox" checked={qgcMirror} onChange={e => setQgcMirror(e.target.checked)} />
                 Share with external GCS (receives mirrored traffic on UDP 14550)
               </label>
@@ -286,21 +286,21 @@ export function ConnectDroneModal({ isOpen, onClose }: ConnectDroneModalProps) {
             </div>
           )}
 
-          <div className="p-3 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] text-[10px] text-[#475569] leading-relaxed space-y-1.5">
-            <div className="flex items-center gap-1.5 text-[#0F172A] font-bold tracking-wider uppercase">
-              <Info size={11} className="text-[#0D9488]" /> {tab === 'wifi' ? 'Wi-Fi link' : 'MAVLink link'}
+          <div className="p-3 rounded-lg border border-[#2D3A47] bg-[#141A22] text-[10px] text-[#9EA4AA] leading-relaxed space-y-1.5">
+            <div className="flex items-center gap-1.5 text-[#C5C6C7] font-bold tracking-wider uppercase">
+              <Info size={11} className="text-[#66FCF1]" /> {tab === 'wifi' ? 'Wi-Fi link' : 'MAVLink link'}
             </div>
             {tab === 'wifi' ? (
               <>
                 <div className="flex gap-1.5">
-                  <Cpu size={11} className="shrink-0 mt-0.5 text-[#0D9488]" />
+                  <Cpu size={11} className="shrink-0 mt-0.5 text-[#66FCF1]" />
                   <span>
-                    Onboard stack up on Jetson: <span className="text-[#0F172A] font-semibold">scripts/jetson_onboard.sh bringup</span>
+                    Onboard stack up on Jetson: <span className="text-[#C5C6C7] font-semibold">scripts/jetson_onboard.sh bringup</span>
                     {' '}(prints READY). GCS connects over vehicle Wi-Fi.
                   </span>
                 </div>
                 <div className="flex gap-1.5">
-                  <Wifi size={11} className="shrink-0 mt-0.5 text-[#0D9488]" />
+                  <Wifi size={11} className="shrink-0 mt-0.5 text-[#66FCF1]" />
                   <span>
                     Map, camera (onboard JPEG, only while shown), survivors, pre-flight checks and commands.
                   </span>
@@ -309,7 +309,7 @@ export function ConnectDroneModal({ isOpen, onClose }: ConnectDroneModalProps) {
             ) : (
               <>
                 <div className="flex gap-1.5">
-                  <Radio size={11} className="shrink-0 mt-0.5 text-[#D97706]" />
+                  <Radio size={11} className="shrink-0 mt-0.5 text-[#F59E0B]" />
                   <span>
                     {tab === 'radio'
                       ? 'The air radio sits on TELEM1 (hardware.yaml fcu.telem1_baud). Select ground USB serial port & baud.'
@@ -317,22 +317,22 @@ export function ConnectDroneModal({ isOpen, onClose }: ConnectDroneModalProps) {
                   </span>
                 </div>
                 <div className="flex gap-1.5">
-                  <Network size={11} className="shrink-0 mt-0.5 text-[#0D9488]" />
+                  <Network size={11} className="shrink-0 mt-0.5 text-[#66FCF1]" />
                   <span>
-                    PX4 mode, attitude, position, battery; readiness and survivors. LAND works directly via PX4; TAKEOFF/ABORT need <span className="text-[#0F172A] font-semibold">commander.mavlink_commands: true</span>.
+                    PX4 mode, attitude, position, battery; readiness and survivors. LAND works directly via PX4; TAKEOFF/ABORT need <span className="text-[#C5C6C7] font-semibold">commander.mavlink_commands: true</span>.
                   </span>
                 </div>
               </>
             )}
-            <div className="text-[#64748B]">
+            <div className="text-[#7C848D]">
               Closing a link cleanly keeps the drone&apos;s onboard flight controller running.
             </div>
           </div>
 
           {tabError && (
-            <div className="p-3 rounded-lg border border-[#DC2626]/40 bg-red/10 text-[#B91C1C] text-[10px]">
+            <div className="p-3 rounded-lg border border-[#EF4444]/40 bg-red/10 text-[#F87171] text-[10px]">
               <div className="flex items-start gap-2">
-                <AlertTriangle size={15} className="shrink-0 text-[#DC2626]" />
+                <AlertTriangle size={15} className="shrink-0 text-[#EF4444]" />
                 <span className="font-bold break-words">{tabError}</span>
               </div>
             </div>
@@ -343,7 +343,7 @@ export function ConnectDroneModal({ isOpen, onClose }: ConnectDroneModalProps) {
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 py-2.5 rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] hover:bg-[#EEF2F6] text-xs font-mono font-bold tracking-[0.12em] text-[#475569] uppercase transition-all"
+              className="flex-1 py-2.5 rounded-lg border border-[#3E5161] bg-[#141A22] hover:bg-[#263240] text-xs font-mono font-bold tracking-[0.12em] text-[#9EA4AA] uppercase transition-all"
             >
               CLOSE
             </button>
@@ -352,7 +352,7 @@ export function ConnectDroneModal({ isOpen, onClose }: ConnectDroneModalProps) {
               type="submit"
               disabled={busy || (tab === 'radio' && !serialPort)}
               className="flex-[2] flex items-center justify-center gap-2 py-2.5 rounded-lg text-xs font-mono font-bold tracking-[0.16em] uppercase transition-all text-white disabled:opacity-50"
-              style={{ background: '#0D9488' }}
+              style={{ background: '#66FCF1' }}
             >
               {busy ? (
                 <>
