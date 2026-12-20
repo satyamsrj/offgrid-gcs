@@ -186,18 +186,18 @@ export function CameraView({
         <div
           className={`relative flex flex-col items-center justify-center h-full w-full select-none overflow-hidden font-mono p-3 ${className}`}
           style={{
-            background: '#F8FAFC',
-            backgroundImage: 'linear-gradient(#E2E8F0 1px, transparent 1px), linear-gradient(90deg, #E2E8F0 1px, transparent 1px)',
+            background: '#141A22',
+            backgroundImage: 'linear-gradient(#2D3A47 1px, transparent 1px), linear-gradient(90deg, #2D3A47 1px, transparent 1px)',
             backgroundSize: '20px 20px',
           }}
         >
           <div className="flex items-center gap-2 mb-1.5">
             {diagnostics.camera_status === 'CONNECTING' || reconnecting ? (
-              <Loader2 size={15} className="animate-spin" color="#D97706" />
+              <Loader2 size={15} className="animate-spin" color="#F59E0B" />
             ) : (
-              <VideoOff size={15} color="#DC2626" />
+              <VideoOff size={15} color="#EF4444" />
             )}
-            <span className="text-[10px] font-bold tracking-widest uppercase text-[#0F172A]">
+            <span className="text-[10px] font-bold tracking-widest uppercase text-[#C5C6C7]">
               FC CAMERA OFFLINE
             </span>
           </div>
@@ -210,7 +210,7 @@ export function CameraView({
               onClick={handleReconnect}
               disabled={reconnecting}
               className="px-2 py-1 rounded text-[9px] font-bold uppercase tracking-wider flex items-center gap-1 border"
-              style={{ background: 'rgba(220,38,38,0.08)', borderColor: 'rgba(220,38,38,0.35)', color: '#DC2626' }}
+              style={{ background: 'rgba(220,38,38,0.08)', borderColor: 'rgba(220,38,38,0.35)', color: '#EF4444' }}
             >
               <RefreshCw size={9} className={reconnecting ? 'animate-spin' : ''} /> RECONNECT
             </button>
@@ -218,14 +218,14 @@ export function CameraView({
               type="button"
               onClick={() => setShowConfig(!showConfig)}
               className="px-2 py-1 rounded text-[9px] font-bold uppercase tracking-wider flex items-center gap-1 border"
-              style={{ background: '#FFFFFF', borderColor: '#E2E8F0', color: '#475569' }}
+              style={{ background: '#1F2833', borderColor: '#2D3A47', color: '#9EA4AA' }}
             >
               <Sliders size={9} /> URL
             </button>
           </div>
           {showConfig && (
-            <div className="absolute inset-2 rounded bg-white border p-2.5 z-20 flex flex-col justify-between shadow-lg" style={{ borderColor: '#0D9488' }}>
-              <div className="flex items-center justify-between text-[9px] font-bold text-[#0D9488]">
+            <div className="absolute inset-2 rounded bg-[#1F2833] border p-2.5 z-20 flex flex-col justify-between shadow-lg" style={{ borderColor: '#66FCF1' }}>
+              <div className="flex items-center justify-between text-[9px] font-bold text-[#66FCF1]">
                 <span>STREAM URL</span>
                 <button type="button" onClick={() => setShowConfig(false)} className="text-muted hover:text-text">✕</button>
               </div>
@@ -233,14 +233,14 @@ export function CameraView({
                 type="text"
                 value={inputUrl}
                 onChange={(e) => setInputUrl(e.target.value)}
-                className="w-full px-2 py-1 rounded bg-[#F8FAFC] border border-[#CBD5E1] text-[10px] font-mono text-text outline-none"
+                className="w-full px-2 py-1 rounded bg-[#141A22] border border-[#3E5161] text-[10px] font-mono text-text outline-none"
               />
               <button
                 type="button"
                 onClick={handleSaveConfig}
                 disabled={isUpdating}
                 className="w-full py-1 rounded text-[9px] font-bold uppercase text-white"
-                style={{ background: '#0D9488' }}
+                style={{ background: '#66FCF1' }}
               >
                 {isUpdating ? 'SAVING...' : 'APPLY'}
               </button>
@@ -254,50 +254,50 @@ export function CameraView({
       <div
         className={`relative flex flex-col items-center justify-center h-full w-full select-none overflow-hidden font-mono ${className}`}
         style={{
-          background: '#F4F6F8',
+          background: '#0B0C10',
           backgroundImage: `
-            linear-gradient(#E2E8F0 1px, transparent 1px),
-            linear-gradient(90deg, #E2E8F0 1px, transparent 1px)
+            linear-gradient(#2D3A47 1px, transparent 1px),
+            linear-gradient(90deg, #2D3A47 1px, transparent 1px)
           `,
           backgroundSize: '24px 24px',
         }}
       >
         {/* Offline Center Banner */}
-        <div className="flex flex-col items-center gap-3 p-6 text-center z-10 max-w-md bg-white rounded-xl border border-[#E2E8F0]" style={{ boxShadow: '0 1px 3px rgba(15, 23, 42, 0.06)' }}>
+        <div className="flex flex-col items-center gap-3 p-6 text-center z-10 max-w-md bg-[#1F2833] rounded-xl border border-[#2D3A47]" style={{ boxShadow: '0 1px 3px rgba(0, 0, 0, 0.06)' }}>
           <div
             className="p-3 rounded-full flex items-center justify-center"
             style={{ background: 'rgba(220,38,38,0.08)', border: '1px solid rgba(220,38,38,0.25)' }}
           >
             {diagnostics.camera_status === 'CONNECTING' || reconnecting ? (
-              <Loader2 size={24} className="animate-spin text-[#D97706]" />
+              <Loader2 size={24} className="animate-spin text-[#F59E0B]" />
             ) : (
-              <VideoOff size={24} color="#DC2626" />
+              <VideoOff size={24} color="#EF4444" />
             )}
           </div>
 
           <div className="flex flex-col gap-1">
-            <span className="text-[13px] tracking-[0.18em] font-black uppercase text-[#0F172A]">
+            <span className="text-[13px] tracking-[0.18em] font-black uppercase text-[#C5C6C7]">
               FC CAMERA OFFLINE
             </span>
-            <span className="text-[10px] tracking-wider uppercase text-[#B45309] font-semibold">
+            <span className="text-[10px] tracking-wider uppercase text-[#F59E0B] font-semibold">
               {diagnostics.camera_status === 'RECONNECTING' || reconnecting
                 ? 'ATTEMPTING RECONNECTION TO FC STREAM...'
                 : 'WAITING FOR FC / JETSON CAMERA LINK'}
             </span>
           </div>
 
-          <div className="p-2.5 w-full rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-[10px] text-[#475569] text-left space-y-1">
+          <div className="p-2.5 w-full rounded-lg bg-[#141A22] border border-[#2D3A47] text-[10px] text-[#9EA4AA] text-left space-y-1">
             <div className="flex justify-between">
               <span className="text-muted">CAMERA SOURCE:</span>
-              <span className="text-[#0F172A] font-bold">FC / Jetson (Drone)</span>
+              <span className="text-[#C5C6C7] font-bold">FC / Jetson (Drone)</span>
             </div>
             <div className="flex justify-between">
               <span className="text-muted">INFERENCE MODEL:</span>
-              <span className="text-[#0D9488] font-bold">YOLO26s (Running on Laptop)</span>
+              <span className="text-[#66FCF1] font-bold">YOLO26s (Running on Laptop)</span>
             </div>
             <div className="flex justify-between items-center overflow-hidden">
               <span className="text-muted">STREAM URL:</span>
-              <span className="text-[#B45309] font-mono text-[9px] truncate max-w-[200px]" title={diagnostics.stream_url}>
+              <span className="text-[#F59E0B] font-mono text-[9px] truncate max-w-[200px]" title={diagnostics.stream_url}>
                 {diagnostics.stream_url}
               </span>
             </div>
@@ -308,7 +308,7 @@ export function CameraView({
             <button
               onClick={handleReconnect}
               disabled={reconnecting}
-              className="px-3 py-1.5 rounded-md bg-red/10 hover:bg-red/15 border border-red/40 text-[#DC2626] text-[10px] font-bold tracking-wider uppercase flex items-center gap-1.5 transition-all"
+              className="px-3 py-1.5 rounded-md bg-red/10 hover:bg-red/15 border border-red/40 text-[#EF4444] text-[10px] font-bold tracking-wider uppercase flex items-center gap-1.5 transition-all"
             >
               <RefreshCw size={11} className={reconnecting ? 'animate-spin' : ''} />
               RECONNECT
@@ -316,7 +316,7 @@ export function CameraView({
 
             <button
               onClick={() => setShowConfig(!showConfig)}
-              className="px-3 py-1.5 rounded-md bg-[#F8FAFC] hover:bg-[#EEF2F6] border border-[#CBD5E1] text-[#0F172A] text-[10px] font-bold tracking-wider uppercase flex items-center gap-1.5 transition-all"
+              className="px-3 py-1.5 rounded-md bg-[#141A22] hover:bg-[#263240] border border-[#3E5161] text-[#C5C6C7] text-[10px] font-bold tracking-wider uppercase flex items-center gap-1.5 transition-all"
             >
               <Sliders size={11} />
               CONFIGURE STREAM
@@ -324,7 +324,7 @@ export function CameraView({
 
             <button
               onClick={() => setShowDebug(!showDebug)}
-              className="px-2 py-1.5 rounded-md bg-white border border-[#E2E8F0] text-[#475569] hover:text-text text-[10px] uppercase transition-all"
+              className="px-2 py-1.5 rounded-md bg-[#1F2833] border border-[#2D3A47] text-[#9EA4AA] hover:text-text text-[10px] uppercase transition-all"
             >
               DEBUG
             </button>
@@ -333,35 +333,35 @@ export function CameraView({
 
         {/* Stream Configuration Drawer */}
         {showConfig && (
-          <div className="absolute inset-x-4 top-10 rounded-xl bg-white border border-[#0D9488] p-3 shadow-lg z-20 max-w-md mx-auto">
-            <div className="flex items-center justify-between pb-2 border-b border-[#E2E8F0] text-[10px] font-bold text-[#0D9488]">
+          <div className="absolute inset-x-4 top-10 rounded-xl bg-[#1F2833] border border-[#66FCF1] p-3 shadow-lg z-20 max-w-md mx-auto">
+            <div className="flex items-center justify-between pb-2 border-b border-[#2D3A47] text-[10px] font-bold text-[#66FCF1]">
               <span>FC / JETSON CAMERA STREAM CONFIG</span>
               <button onClick={() => setShowConfig(false)} className="text-muted hover:text-text">✕</button>
             </div>
             <div className="mt-2 space-y-2 text-[10px]">
               <div>
-                <label className="text-[#475569] block text-[9px] mb-0.5">STREAM URL (RTSP / HTTP / UDP):</label>
+                <label className="text-[#9EA4AA] block text-[9px] mb-0.5">STREAM URL (RTSP / HTTP / UDP):</label>
                 <input
                   type="text"
                   value={inputUrl}
                   onChange={(e) => setInputUrl(e.target.value)}
-                  className="w-full px-2 py-1 rounded bg-[#F8FAFC] border border-[#CBD5E1] text-[#0F172A] font-mono text-[10px] focus:border-[#0D9488] outline-none"
+                  className="w-full px-2 py-1 rounded bg-[#141A22] border border-[#3E5161] text-[#C5C6C7] font-mono text-[10px] focus:border-[#66FCF1] outline-none"
                   placeholder="rtsp://192.168.1.100:8554/live"
                 />
               </div>
 
               <div className="flex gap-1.5 text-[8px] text-muted pt-1">
                 <span>PRESETS:</span>
-                <button onClick={() => setInputUrl('rtsp://192.168.1.100:8554/live')} className="text-[#0D9488] hover:underline">RTSP 8554</button>
+                <button onClick={() => setInputUrl('rtsp://192.168.1.100:8554/live')} className="text-[#66FCF1] hover:underline">RTSP 8554</button>
                 <span>|</span>
-                <button onClick={() => setInputUrl('http://192.168.1.100:8080/stream')} className="text-[#0D9488] hover:underline">HTTP 8080</button>
+                <button onClick={() => setInputUrl('http://192.168.1.100:8080/stream')} className="text-[#66FCF1] hover:underline">HTTP 8080</button>
                 <span>|</span>
-                <button onClick={() => setInputUrl('udp://@:5600')} className="text-[#0D9488] hover:underline">UDP 5600</button>
+                <button onClick={() => setInputUrl('udp://@:5600')} className="text-[#66FCF1] hover:underline">UDP 5600</button>
               </div>
 
               <div className="flex justify-end gap-2 pt-2">
-                <button onClick={() => setShowConfig(false)} className="px-2.5 py-1 rounded bg-[#EEF2F6] text-[#475569] text-[9px] uppercase">Cancel</button>
-                <button onClick={handleSaveConfig} disabled={isUpdating} className="px-3 py-1 rounded bg-[#0D9488] text-white font-bold text-[9px] uppercase">
+                <button onClick={() => setShowConfig(false)} className="px-2.5 py-1 rounded bg-[#263240] text-[#9EA4AA] text-[9px] uppercase">Cancel</button>
+                <button onClick={handleSaveConfig} disabled={isUpdating} className="px-3 py-1 rounded bg-[#66FCF1] text-white font-bold text-[9px] uppercase">
                   {isUpdating ? 'Saving...' : 'Apply & Reconnect'}
                 </button>
               </div>
@@ -371,22 +371,22 @@ export function CameraView({
 
         {/* Debug Telemetry Modal */}
         {showDebug && (
-          <div className="absolute inset-x-4 bottom-4 rounded-xl bg-white border border-[#0D9488] p-3 shadow-lg z-20 max-w-lg mx-auto text-[9px]">
-            <div className="flex items-center justify-between pb-1.5 border-b border-[#E2E8F0] font-bold text-[#0D9488]">
+          <div className="absolute inset-x-4 bottom-4 rounded-xl bg-[#1F2833] border border-[#66FCF1] p-3 shadow-lg z-20 max-w-lg mx-auto text-[9px]">
+            <div className="flex items-center justify-between pb-1.5 border-b border-[#2D3A47] font-bold text-[#66FCF1]">
               <span className="flex items-center gap-1"><Cpu size={12} /> FC CAMERA &amp; LAPTOP MODEL DEBUG</span>
               <button onClick={() => setShowDebug(false)} className="text-muted hover:text-text">✕</button>
             </div>
-            <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 mt-2 text-[#475569]">
-              <div><span className="text-muted">Camera Source:</span> <strong className="text-[#0F172A]">{diagnostics.camera_source}</strong></div>
-              <div><span className="text-muted">FC IP / Host:</span> <strong className="text-[#0F172A]">{diagnostics.fc_host}</strong></div>
-              <div className="col-span-2 truncate"><span className="text-muted">Stream URL:</span> <span className="text-[#B45309] font-mono">{diagnostics.stream_url}</span></div>
-              <div><span className="text-muted">Camera Status:</span> <strong className="text-[#DC2626]">{diagnostics.camera_status}</strong></div>
-              <div><span className="text-muted">Receiving Frames:</span> <strong className="text-[#DC2626]">{diagnostics.receiving_frames ? 'YES' : 'NO'}</strong></div>
-              <div><span className="text-muted">Frame FPS:</span> <strong className="text-[#0F172A]">{diagnostics.frame_fps}</strong></div>
-              <div><span className="text-muted">Model Status:</span> <strong className="text-[#0D9488]">{diagnostics.model_status}</strong></div>
-              <div><span className="text-muted">Model FPS:</span> <strong className="text-[#0F172A]">{diagnostics.model_fps}</strong></div>
-              <div><span className="text-muted">Inference Latency:</span> <strong className="text-[#0F172A]">{diagnostics.inference_latency_ms} ms</strong></div>
-              <div><span className="text-muted">Persons Detected:</span> <strong className="text-[#059669]">{diagnostics.detected_persons}</strong></div>
+            <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 mt-2 text-[#9EA4AA]">
+              <div><span className="text-muted">Camera Source:</span> <strong className="text-[#C5C6C7]">{diagnostics.camera_source}</strong></div>
+              <div><span className="text-muted">FC IP / Host:</span> <strong className="text-[#C5C6C7]">{diagnostics.fc_host}</strong></div>
+              <div className="col-span-2 truncate"><span className="text-muted">Stream URL:</span> <span className="text-[#F59E0B] font-mono">{diagnostics.stream_url}</span></div>
+              <div><span className="text-muted">Camera Status:</span> <strong className="text-[#EF4444]">{diagnostics.camera_status}</strong></div>
+              <div><span className="text-muted">Receiving Frames:</span> <strong className="text-[#EF4444]">{diagnostics.receiving_frames ? 'YES' : 'NO'}</strong></div>
+              <div><span className="text-muted">Frame FPS:</span> <strong className="text-[#C5C6C7]">{diagnostics.frame_fps}</strong></div>
+              <div><span className="text-muted">Model Status:</span> <strong className="text-[#66FCF1]">{diagnostics.model_status}</strong></div>
+              <div><span className="text-muted">Model FPS:</span> <strong className="text-[#C5C6C7]">{diagnostics.model_fps}</strong></div>
+              <div><span className="text-muted">Inference Latency:</span> <strong className="text-[#C5C6C7]">{diagnostics.inference_latency_ms} ms</strong></div>
+              <div><span className="text-muted">Persons Detected:</span> <strong className="text-[#34D399]">{diagnostics.detected_persons}</strong></div>
             </div>
           </div>
         )}
@@ -398,8 +398,8 @@ export function CameraView({
           className="absolute top-2 right-2 flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[9px]"
           style={{ background: 'rgba(220,38,38,0.10)', border: '1px solid rgba(220,38,38,0.3)' }}
         >
-          <span className="w-1.5 h-1.5 rounded-full bg-[#DC2626]" />
-          <span className="text-[#B91C1C] uppercase font-bold">FC CAMERA {diagnostics.camera_status}</span>
+          <span className="w-1.5 h-1.5 rounded-full bg-[#EF4444]" />
+          <span className="text-[#F87171] uppercase font-bold">FC CAMERA {diagnostics.camera_status}</span>
         </div>
       </div>
     );
