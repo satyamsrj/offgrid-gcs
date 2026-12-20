@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import {
   Activity, Battery, Bell, ChevronDown, Compass, Layers, Radio,
   Settings as SettingsIcon, ShieldAlert, Navigation, Waypoints, Wifi, LineChart,
+  Wrench, SlidersHorizontal,
 } from 'lucide-react';
 import { BatteryBar, SystemHealthRow, type PendingConfirmation } from '@/components/shared';
 import { WallClearancePanel } from '@/components/shared/WallClearancePanel';
@@ -43,6 +44,8 @@ type PopoverKey = 'status' | 'mode' | 'vio' | 'alt' | 'link' | 'bat' | null;
 const VIEW_TABS: { id: CockpitView; label: string; icon: React.ReactNode }[] = [
   { id: 'fly',      label: 'Fly',      icon: <Navigation size={13} /> },
   { id: 'plan',     label: 'Plan',     icon: <Waypoints size={13} /> },
+  { id: 'setup',    label: 'Setup',    icon: <Wrench size={13} /> },
+  { id: 'params',   label: 'Params',   icon: <SlidersHorizontal size={13} /> },
   { id: 'analyze',  label: 'Analyze',  icon: <LineChart size={13} /> },
   { id: 'settings', label: 'Settings', icon: <SettingsIcon size={13} /> },
 ];
@@ -123,37 +126,37 @@ export const TopBar = memo(function TopBar({
   const isAborted = missionState === 'ABORT';
 
   const statusPill = isAborted
-    ? { label: 'ABORT ACTIVE', color: '#DC2626', text: '#B91C1C', bg: 'rgba(220, 38, 38, 0.12)' }
+    ? { label: 'ABORT ACTIVE', color: '#EF4444', text: '#F87171', bg: 'rgba(220, 38, 38, 0.12)' }
     : isFlying
-    ? { label: 'FLYING / ARMED', color: '#0D9488', text: '#0F766E', bg: 'rgba(13, 148, 136, 0.12)' }
+    ? { label: 'FLYING / ARMED', color: '#66FCF1', text: '#66FCF1', bg: 'rgba(102, 252, 241, 0.12)' }
     : isReady
-    ? { label: 'READY TO FLY', color: '#059669', text: '#047857', bg: 'rgba(5, 150, 105, 0.12)' }
+    ? { label: 'READY TO FLY', color: '#34D399', text: '#34D399', bg: 'rgba(5, 150, 105, 0.12)' }
     : {
         label: isHw
           ? (hwState === 'CONNECTING' ? 'LINKING...' : isLinked ? 'NOT READY' : 'NOT CONNECTED')
           : (simState === 'PAUSED' ? 'SIM PAUSED' : 'NOT READY'),
-        color: '#D97706',
-        text: '#B45309',
+        color: '#F59E0B',
+        text: '#F59E0B',
         bg: 'rgba(217, 119, 6, 0.12)',
       };
 
   const vioOk = health.fastlio2?.status === 'TRACKING' || health.fastlio2?.status === 'ONLINE';
   const vioDegraded = health.fastlio2?.status === 'DEGRADED' || health.imu?.status === 'ONLINE';
-  const vioColor = !isLinked ? '#64748B' : vioOk ? '#059669' : vioDegraded ? '#D97706' : '#DC2626';
+  const vioColor = !isLinked ? '#7C848D' : vioOk ? '#34D399' : vioDegraded ? '#F59E0B' : '#EF4444';
   const vioText = !isLinked ? 'VIO STANDBY' : vioOk ? 'VIO LOCK' : health.fastlio2?.status ?? 'VIO';
 
   const altStr = drone.position.z !== null ? `${drone.position.z.toFixed(2)}m` : '--m';
-  const altColor = drone.position.z !== null ? '#0D9488' : '#64748B';
+  const altColor = drone.position.z !== null ? '#66FCF1' : '#7C848D';
 
   const rssiVal = links?.rssi?.rssi;
-  const linkColor = isLinked ? '#059669' : (isHw && hwState === 'DEGRADED') ? '#D97706' : '#64748B';
+  const linkColor = isLinked ? '#34D399' : (isHw && hwState === 'DEGRADED') ? '#F59E0B' : '#7C848D';
   const linkLabel = isHw
     ? (rssiVal !== undefined ? `RSSI ${rssiVal}` : links?.ros === 'CONNECTED' ? 'WI-FI UP' : links?.radio === 'CONNECTED' ? 'RADIO UP' : 'LINK OFF')
     : (simState === 'RUNNING' ? 'ROS ACTIVE' : 'SIM OFF');
 
   const batPct = drone.battery.percentage;
   const batV = drone.battery.voltage;
-  const batColor = batPct === null ? '#64748B' : batPct > 50 ? '#059669' : batPct > 20 ? '#D97706' : '#DC2626';
+  const batColor = batPct === null ? '#7C848D' : batPct > 50 ? '#34D399' : batPct > 20 ? '#F59E0B' : '#EF4444';
   const batLabel = batPct !== null
     ? `${batPct.toFixed(0)}%${batV !== null ? ` · ${batV.toFixed(1)}V` : ''}`
     : '--%';
@@ -162,7 +165,7 @@ export const TopBar = memo(function TopBar({
 
   const pillBtn = (key: PopoverKey) =>
     `no-drag relative flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-mono transition-colors border ${
-      openMenu === key ? 'border-[#CBD5E1] bg-[#EEF2F6]' : 'border-[#E2E8F0] hover:bg-[#F8FAFC] bg-white'
+      openMenu === key ? 'border-[#3E5161] bg-[#263240]' : 'border-[#2D3A47] hover:bg-[#141A22] bg-[#1F2833]'
     }`;
 
   const toggle = (key: PopoverKey) => setOpenMenu((cur) => (cur === key ? null : key));
@@ -172,24 +175,30 @@ export const TopBar = memo(function TopBar({
       ref={barRef}
       className="app-drag relative z-40 h-[44px] pl-3 flex items-center justify-between gap-2 border-b select-none shrink-0"
       style={{
-        background: '#FFFFFF',
-        borderColor: '#E2E8F0',
+        background: '#1F2833',
+        borderColor: '#2D3A47',
         paddingRight: '144px',
       }}
     >
       {/* ── LEFT: Brand + 4-View Switcher + Flight Status Pill ── */}
       <div className="flex items-center gap-2.5 min-w-0">
-        <div className="flex items-center gap-2 pr-2.5 border-r" style={{ borderColor: '#E2E8F0' }}>
-          <div className="w-6 h-6 rounded-md flex items-center justify-center" style={{ background: 'rgba(13,148,136,0.10)', border: '1px solid rgba(13,148,136,0.35)' }}>
-            <Compass size={14} color="#0D9488" />
+        <button
+          type="button"
+          onClick={() => onChangeView('fly')}
+          title="Go to Home (Fly View)"
+          className="no-drag flex items-center gap-2 pr-2.5 border-r cursor-pointer hover:opacity-85 transition-opacity"
+          style={{ borderColor: '#2D3A47' }}
+        >
+          <div className="w-6 h-6 rounded-md flex items-center justify-center" style={{ background: 'rgba(102, 252, 241,0.10)', border: '1px solid rgba(102, 252, 241,0.35)' }}>
+            <Compass size={14} color="#66FCF1" />
           </div>
-          <span className="hidden xl:inline text-[11px] font-mono font-bold tracking-[0.14em] text-[#0F172A] uppercase">
+          <span className="hidden xl:inline font-display text-[17px] font-extrabold tracking-[0.09em] text-[#66FCF1] uppercase leading-none">
             OFFGRID GCS
           </span>
-        </div>
+        </button>
 
-        {/* 4 Top-Level Views */}
-        <nav className="no-drag flex items-center gap-0.5 p-0.5 rounded-md border" style={{ borderColor: '#E2E8F0', background: '#F8FAFC' }}>
+        {/* 6 Top-Level QGC/PX4 Views */}
+        <nav className="no-drag flex items-center gap-0.5 p-0.5 rounded-md border shrink-0" style={{ borderColor: '#2D3A47', background: '#141A22' }}>
           {VIEW_TABS.map((t) => {
             const active = view === t.id;
             return (
@@ -197,15 +206,15 @@ export const TopBar = memo(function TopBar({
                 key={t.id}
                 type="button"
                 onClick={() => onChangeView(t.id)}
-                className="flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-ui font-medium transition-colors"
+                className="flex items-center gap-1 px-2 py-1 rounded text-[11px] font-ui font-medium transition-colors whitespace-nowrap"
                 style={{
-                  color: active ? '#0F172A' : '#64748B',
-                  background: active ? '#FFFFFF' : 'transparent',
-                  boxShadow: active ? '0 1px 2px rgba(15, 23, 42, 0.06), inset 0 0 0 1px #E2E8F0' : undefined,
+                  color: active ? '#C5C6C7' : '#7C848D',
+                  background: active ? '#1F2833' : 'transparent',
+                  boxShadow: active ? '0 1px 2px rgba(0, 0, 0, 0.06), inset 0 0 0 1px #2D3A47' : undefined,
                   fontWeight: active ? 600 : 500,
                 }}
               >
-                <span style={{ color: active ? '#0D9488' : '#64748B' }}>{t.icon}</span>
+                <span style={{ color: active ? '#66FCF1' : '#7C848D' }}>{t.icon}</span>
                 <span>{t.label}</span>
               </button>
             );
@@ -242,7 +251,7 @@ export const TopBar = memo(function TopBar({
                   <span className="text-muted uppercase font-semibold">VEHICLE READINESS</span>
                   <span className="font-bold" style={{ color: statusPill.text }}>{statusPill.label}</span>
                 </div>
-                <div className="p-2 rounded text-[10px] font-mono text-[#475569] leading-snug border" style={{ borderColor: '#E2E8F0', background: '#F8FAFC' }}>
+                <div className="p-2 rounded text-[10px] font-mono text-[#9EA4AA] leading-snug border" style={{ borderColor: '#2D3A47', background: '#141A22' }}>
                   {isHw
                     ? onboard?.reason || (isLinked ? 'Connected to vehicle' : 'Connect via Wi-Fi ROS or Telemetry Radio to arm and fly.')
                     : (simState === 'RUNNING' ? 'Simulation flight stack active.' : 'Simulation stopped. Start stack in Left Rail or switch to Hardware.')}
@@ -265,7 +274,7 @@ export const TopBar = memo(function TopBar({
                           });
                         }}
                         className="px-2 py-1.5 rounded text-[10px] font-mono font-bold uppercase border text-center"
-                        style={{ borderColor: 'rgba(5,150,105,0.4)', background: 'rgba(5,150,105,0.10)', color: '#047857' }}
+                        style={{ borderColor: 'rgba(5,150,105,0.4)', background: 'rgba(5,150,105,0.10)', color: '#34D399' }}
                       >
                         {isLinked ? 'Arm / Check' : 'Connect'}
                       </button>
@@ -274,7 +283,7 @@ export const TopBar = memo(function TopBar({
                         disabled={!isLinked}
                         onClick={() => { setOpenMenu(null); onDisconnectHw?.(); }}
                         className="px-2 py-1.5 rounded text-[10px] font-mono font-bold uppercase border text-center disabled:opacity-40"
-                        style={{ borderColor: '#E2E8F0', background: '#F8FAFC', color: '#475569' }}
+                        style={{ borderColor: '#2D3A47', background: '#141A22', color: '#9EA4AA' }}
                       >
                         Disarm / Unlink
                       </button>
@@ -286,7 +295,7 @@ export const TopBar = memo(function TopBar({
                         onClick={() => { setOpenMenu(null); onSimControl?.('start'); }}
                         disabled={simState === 'RUNNING'}
                         className="px-2 py-1.5 rounded text-[10px] font-mono font-bold uppercase border disabled:opacity-40"
-                        style={{ borderColor: 'rgba(5,150,105,0.4)', background: 'rgba(5,150,105,0.10)', color: '#047857' }}
+                        style={{ borderColor: 'rgba(5,150,105,0.4)', background: 'rgba(5,150,105,0.10)', color: '#34D399' }}
                       >
                         Start Stack
                       </button>
@@ -294,7 +303,7 @@ export const TopBar = memo(function TopBar({
                         type="button"
                         onClick={() => { setOpenMenu(null); onSimControl?.('reset'); }}
                         className="px-2 py-1.5 rounded text-[10px] font-mono font-bold uppercase border"
-                        style={{ borderColor: '#E2E8F0', background: '#F8FAFC', color: '#475569' }}
+                        style={{ borderColor: '#2D3A47', background: '#141A22', color: '#9EA4AA' }}
                       >
                         Disarm / Stop
                       </button>
@@ -310,7 +319,7 @@ export const TopBar = memo(function TopBar({
                   onPointerLeave={stopHoldTimer}
                   onPointerCancel={stopHoldTimer}
                   className="relative w-full h-9 rounded overflow-hidden border flex items-center justify-center gap-2 text-[10px] font-mono font-bold tracking-wider uppercase select-none cursor-pointer"
-                  style={{ borderColor: 'rgba(220,38,38,0.45)', background: 'rgba(220,38,38,0.08)', color: '#DC2626' }}
+                  style={{ borderColor: 'rgba(220,38,38,0.45)', background: 'rgba(220,38,38,0.08)', color: '#EF4444' }}
                 >
                   <div
                     className="absolute inset-y-0 left-0 pointer-events-none"
@@ -333,8 +342,8 @@ export const TopBar = memo(function TopBar({
           className="px-2 py-0.5 rounded text-[9px] font-mono font-bold tracking-widest uppercase border"
           style={
             source === 'simulation'
-              ? { borderColor: 'rgba(13,148,136,0.35)', background: 'rgba(13,148,136,0.10)', color: '#0D9488' }
-              : { borderColor: 'rgba(217,119,6,0.35)', background: 'rgba(217,119,6,0.10)', color: '#B45309' }
+              ? { borderColor: 'rgba(102, 252, 241,0.35)', background: 'rgba(102, 252, 241,0.10)', color: '#66FCF1' }
+              : { borderColor: 'rgba(217,119,6,0.35)', background: 'rgba(217,119,6,0.10)', color: '#F59E0B' }
           }
         >
           {source === 'simulation' ? 'SIM' : 'HW'}
@@ -343,11 +352,11 @@ export const TopBar = memo(function TopBar({
         <button
           type="button"
           onClick={() => toggle('mode')}
-          className="flex items-center gap-1.5 px-3 py-1 rounded-md border text-[11px] font-mono font-semibold tracking-wider uppercase transition-colors hover:bg-[#F8FAFC]"
-          style={{ borderColor: '#E2E8F0', background: '#FFFFFF', color: '#0F172A' }}
+          className="flex items-center gap-1.5 px-3 py-1 rounded-md border text-[11px] font-mono font-semibold tracking-wider uppercase transition-colors hover:bg-[#141A22]"
+          style={{ borderColor: '#2D3A47', background: '#1F2833', color: '#C5C6C7' }}
         >
           <span>{drone.mode && drone.mode !== '--' ? drone.mode : 'POSITION HOLD'}</span>
-          <ChevronDown size={12} color="#64748B" />
+          <ChevronDown size={12} color="#7C848D" />
         </button>
 
         <AnimatePresence>
@@ -384,9 +393,9 @@ export const TopBar = memo(function TopBar({
                       onNotice?.(`Flight mode "${m.label}" is managed onboard by mission commander / PX4 (${drone.mode || 'STANDBY'}).`);
                     }
                   }}
-                  className="flex flex-col items-start px-2.5 py-1.5 rounded text-left hover:bg-[#F8FAFC] transition-colors"
+                  className="flex flex-col items-start px-2.5 py-1.5 rounded text-left hover:bg-[#141A22] transition-colors"
                 >
-                  <span className="text-[11px] font-mono font-semibold text-[#0F172A]">{m.label}</span>
+                  <span className="text-[11px] font-mono font-semibold text-[#C5C6C7]">{m.label}</span>
                   <span className="text-[9px] font-mono text-muted">{m.desc}</span>
                 </button>
               ))}
@@ -424,7 +433,7 @@ export const TopBar = memo(function TopBar({
         <div className="relative hidden sm:block">
           <button type="button" onClick={() => toggle('alt')} className={pillBtn('alt')} title="Rangefinder / Local Altitude & Wall Clearance">
             <Layers size={11} color={altColor} />
-            <span className="tabular-nums font-semibold text-[#0F172A]">{altStr}</span>
+            <span className="tabular-nums font-semibold text-[#C5C6C7]">{altStr}</span>
           </button>
           <AnimatePresence>
             {openMenu === 'alt' && (
@@ -456,27 +465,27 @@ export const TopBar = memo(function TopBar({
                 <div className="font-bold uppercase tracking-wider text-muted">LINK TELEMETRY</div>
                 {isHw ? (
                   <>
-                    <div className="flex justify-between"><span className="text-muted">Wi-Fi (ROS)</span><span className="text-[#0F172A] font-semibold">{links?.ros ?? 'OFF'}</span></div>
-                    <div className="flex justify-between"><span className="text-muted">Radio (MAVLink)</span><span className="text-[#0F172A] font-semibold">{links?.radio ?? 'OFF'}</span></div>
-                    <div className="flex justify-between"><span className="text-muted">RSSI</span><span className="text-[#0F172A] font-semibold">{links?.rssi ? `${links.rssi.rssi}/${links.rssi.remrssi}` : '--'}</span></div>
+                    <div className="flex justify-between"><span className="text-muted">Wi-Fi (ROS)</span><span className="text-[#C5C6C7] font-semibold">{links?.ros ?? 'OFF'}</span></div>
+                    <div className="flex justify-between"><span className="text-muted">Radio (MAVLink)</span><span className="text-[#C5C6C7] font-semibold">{links?.radio ?? 'OFF'}</span></div>
+                    <div className="flex justify-between"><span className="text-muted">RSSI</span><span className="text-[#C5C6C7] font-semibold">{links?.rssi ? `${links.rssi.rssi}/${links.rssi.remrssi}` : '--'}</span></div>
                     <button
                       type="button"
                       onClick={() => { setOpenMenu(null); onOpenConnect(); }}
                       className="w-full py-1.5 rounded border text-center font-bold uppercase"
-                      style={{ borderColor: '#0D9488', background: 'rgba(13,148,136,0.10)', color: '#0D9488' }}
+                      style={{ borderColor: '#66FCF1', background: 'rgba(102, 252, 241,0.10)', color: '#66FCF1' }}
                     >
                       Configure Connections
                     </button>
                   </>
                 ) : (
                   <>
-                    <div className="flex justify-between"><span className="text-muted">ROS Bridge</span><span className="text-[#0F172A] font-semibold">{health.ros2?.status}</span></div>
-                    <div className="flex justify-between"><span className="text-muted">PX4 SITL</span><span className="text-[#0F172A] font-semibold">{health.px4?.status}</span></div>
+                    <div className="flex justify-between"><span className="text-muted">ROS Bridge</span><span className="text-[#C5C6C7] font-semibold">{health.ros2?.status}</span></div>
+                    <div className="flex justify-between"><span className="text-muted">PX4 SITL</span><span className="text-[#C5C6C7] font-semibold">{health.px4?.status}</span></div>
                     <button
                       type="button"
                       onClick={() => { setOpenMenu(null); onChangeView('settings'); }}
                       className="w-full py-1.5 rounded border text-center font-bold uppercase"
-                      style={{ borderColor: '#E2E8F0', background: '#F8FAFC', color: '#475569' }}
+                      style={{ borderColor: '#2D3A47', background: '#141A22', color: '#9EA4AA' }}
                     >
                       Runtime Settings
                     </button>
@@ -511,14 +520,14 @@ export const TopBar = memo(function TopBar({
           onClick={onToggleLogs}
           title="Toggle MAVLink / ROS Console & Logs"
           className={`no-drag relative flex items-center justify-center w-8 h-7 rounded-md border transition-colors ${
-            logsOpen ? 'border-[#0D9488] bg-[#0D9488]/10 text-[#0D9488]' : 'border-[#E2E8F0] bg-white text-[#475569] hover:bg-[#F8FAFC]'
+            logsOpen ? 'border-[#66FCF1] bg-[#66FCF1]/10 text-[#66FCF1]' : 'border-[#2D3A47] bg-[#1F2833] text-[#9EA4AA] hover:bg-[#141A22]'
           }`}
         >
           <Bell size={13} />
           {alertCount > 0 && (
             <span
               className="absolute -top-1 -right-1 min-w-[14px] h-[14px] px-1 rounded-full text-[8px] font-mono font-bold flex items-center justify-center"
-              style={{ background: '#D97706', color: '#FFFFFF' }}
+              style={{ background: '#F59E0B', color: '#0B0C10' }}
             >
               {alertCount > 99 ? '99+' : alertCount}
             </span>
