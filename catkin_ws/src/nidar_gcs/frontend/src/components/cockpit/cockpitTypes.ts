@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { PlannedWaypointPin } from '@/components/map/OccupancyGridMap';
 
-export type CockpitView = 'fly' | 'plan' | 'analyze' | 'settings';
+export type CockpitView = 'fly' | 'plan' | 'setup' | 'params' | 'analyze' | 'settings';
 export type DataSource = 'simulation' | 'hardware';
+export type OperatingProfile = 'gps_denied' | 'gps_enabled' | 'simulation';
 
 export interface LocalMissionPlan {
   waypoints: (PlannedWaypointPin & { z: number; note?: string })[];
