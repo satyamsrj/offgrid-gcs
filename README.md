@@ -8,7 +8,7 @@
 
 <p align="center">
   <b>PX4-Based Ground Control Station for GPS-Denied, GPS-Enabled &amp; Simulated Autonomous Flight</b><br />
-  Cross-platform Electron + React + FastAPI desktop &amp; web GCS with isolated <code>GPS-Denied</code> 2D SLAM, lazy-loaded <code>GPS-Enabled</code> MapLibre 3D Satellite + Terrain, interactive 3D Simulation Arena, <code>841</code> real PX4 parameters, firmware upload, and a unified <code>nsh&gt;</code> MAVLink console.
+  Cross-platform Electron + React + FastAPI desktop &amp; web GCS with isolated <code>GPS-Denied</code> 3D LiDAR view (with 2D SLAM toggle), lazy-loaded <code>GPS-Enabled</code> MapLibre 3D Satellite + Terrain, interactive 3D Simulation Arena, <code>841</code> real PX4 parameters, firmware upload, and a unified <code>nsh&gt;</code> MAVLink console.
 </p>
 
 <p align="center">
@@ -100,7 +100,7 @@ Switch modes inside **Settings → Environment** and click **`Update Environment
 
 | Mode | Map Viewport | External Network | Wall Clearance | Primary Use Case |
 | :--- | :--- | :---: | :---: | :--- |
-| **`GPS-Denied`** | 2D SLAM `OccupancyGridMap` (`/map_2d`) | None (`0` requests) | Shown | Indoor VIO / FAST-LIO2 flight |
+| **`GPS-Denied`** | **3D LiDAR View** (default, with `2D Map` toggle) | None (`0` requests) | Shown | Indoor VIO / FAST-LIO2 3D LiDAR flight |
 | **`GPS-Enabled`** | Lazy **MapLibre 3D Satellite + Terrain** | Tile cache proxy | Hidden | Outdoor GNSS flight &amp; mission planning |
 | **`Simulation`** | **3D Simulation Arena** (`Test Flight` drone) | None | Shown | Indoor maze preview &amp; PX4 SITL testing |
 
