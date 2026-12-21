@@ -1,15 +1,14 @@
-import { lazy, memo, Suspense, useMemo } from 'react';
+import { memo, useMemo } from 'react';
 import {
   ResponsiveContainer, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip,
 } from 'recharts';
 import { Crosshair, Download, Plus, Trash2, Upload, Waypoints } from 'lucide-react';
 import { OccupancyGridMap } from '@/components/map/OccupancyGridMap';
 import { Sim3DView } from '@/components/simulation/Sim3DView';
+import { GpsPlanView } from './GpsPlanView';
 import type { LocalMissionPlan, OperatingProfile } from './cockpitTypes';
 import type { ArenaInfo } from '@/store';
 import type { DroneState, OccupancyGrid, Survivor, TrajectoryPoint } from '@/types';
-
-const LazyMap3DViewport = lazy(() => import('@/components/Map3D/Map3DViewport'));
 
 interface PlanViewProps {
   profile: OperatingProfile;
@@ -91,21 +90,15 @@ export const PlanView = memo(function PlanView({
     reader.readAsText(file);
   };
 
+  if (profile === 'gps_enabled') {
+    return <GpsPlanView drone={drone} />;
+  }
+
   return (
     <div className="flex-1 flex overflow-hidden min-h-0" style={{ background: '#0B0C10' }}>
       {/* Left Interactive Map (matched strictly to active profile) */}
       <div className="flex-1 relative overflow-hidden border-r" style={{ borderColor: '#2D3A47' }}>
-        {profile === 'gps_enabled' ? (
-          <Suspense
-            fallback={
-              <div className="w-full h-full flex items-center justify-center font-mono text-xs text-[#66FCF1]" style={{ background: '#0B0C10' }}>
-                Loading 3D Satellite Plan Map...
-              </div>
-            }
-          >
-            <LazyMap3DViewport key={`plan-sat-${profile}`} drone={drone} className="w-full h-full" />
-          </Suspense>
-        ) : profile === 'simulation' ? (
+        {profile === 'simulation' ? (
           <Sim3DView
             key={`plan-arena-${profile}`}
             mode="arena"

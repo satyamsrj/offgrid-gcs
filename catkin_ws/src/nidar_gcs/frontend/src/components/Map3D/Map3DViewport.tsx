@@ -24,10 +24,26 @@ export interface GpsTelemetry {
   home_lon?: number | null;
 }
 
+export type GpsPlanTool = 'pan' | 'waypoint' | 'survey' | 'geofence' | 'home';
+
+export interface GpsPlanWaypointOverlay {
+  id: number;
+  lat: number;
+  lon: number;
+  alt: number;
+  cmd: string;
+}
+
 interface Map3DViewportProps {
   drone: DroneState;
   onClearTrail?: () => void;
   className?: string;
+  planTool?: GpsPlanTool;
+  planWaypoints?: GpsPlanWaypointOverlay[];
+  surveyPolygon?: [number, number][]; // [lon, lat]
+  geofencePolygon?: [number, number][]; // [lon, lat]
+  homeLngLat?: [number, number] | null;
+  onPlanMapClick?: (lat: number, lon: number) => void;
 }
 
 const DEFAULT_CENTER: [number, number] = [77.209, 28.6139]; // lng, lat (no Null Island)
@@ -107,17 +123,32 @@ function buildQuadcopter(): THREE.Group {
   return root;
 }
 
-export default function Map3DViewport({ drone, onClearTrail, className = '' }: Map3DViewportProps) {
+export default function Map3DViewport({
+  drone,
+  onClearTrail,
+  className = '',
+  planTool = 'pan',
+  planWaypoints = [],
+  surveyPolygon = [],
+  geofencePolygon = [],
+  homeLngLat = null,
+  onPlanMapClick,
+}: Map3DViewportProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const styleReadyRef = useRef(false);
   const userMarkerRef = useRef<maplibregl.Marker | null>(null);
   const liveDroneMarkerRef = useRef<maplibregl.Marker | null>(null);
+  const wpMarkersRef = useRef<maplibregl.Marker[]>([]);
   const gpsRef = useRef<GpsTelemetry | null>(null);
   const camModeRef = useRef<CameraMode>('orbit');
   const layerRef = useRef<LayerId>('satellite');
   const droneAttRef = useRef(drone.attitude);
   droneAttRef.current = drone.attitude;
+  const planToolRef = useRef<GpsPlanTool>(planTool);
+  planToolRef.current = planTool;
+  const onPlanMapClickRef = useRef(onPlanMapClick);
+  onPlanMapClickRef.current = onPlanMapClick;
 
   const [layer, setLayer] = useState<LayerId>('satellite');
   const [camMode, setCamMode] = useState<CameraMode>('orbit');
@@ -270,6 +301,11 @@ export default function Map3DViewport({ drone, onClearTrail, className = '' }: M
     });
 
     map.on('mousemove', (e: maplibregl.MapMouseEvent) => setCursor({ lat: e.lngLat.lat, lng: e.lngLat.lng }));
+    map.on('click', (e: maplibregl.MapMouseEvent) => {
+      if (onPlanMapClickRef.current && planToolRef.current !== 'pan') {
+        onPlanMapClickRef.current(e.lngLat.lat, e.lngLat.lng);
+      }
+    });
 
     map.on('style.load', () => {
       styleReadyRef.current = true;
@@ -287,6 +323,52 @@ export default function Map3DViewport({ drone, onClearTrail, className = '' }: M
         type: 'line',
         source: 'drone-trail',
         paint: { 'line-color': '#66FCF1', 'line-width': 3, 'line-opacity': 0.9 },
+      });
+
+      // Plan Mode GeoJSON Sources & Layers (Survey Area, Geofence, Mission Path)
+      map.addSource('plan-survey', {
+        type: 'geojson',
+        data: { type: 'FeatureCollection', features: [] },
+      });
+      map.addLayer({
+        id: 'plan-survey-fill',
+        type: 'fill',
+        source: 'plan-survey',
+        paint: { 'fill-color': '#45A29E', 'fill-opacity': 0.22 },
+      });
+      map.addLayer({
+        id: 'plan-survey-line',
+        type: 'line',
+        source: 'plan-survey',
+        paint: { 'line-color': '#66FCF1', 'line-width': 2, 'line-dasharray': [2, 1.5] },
+      });
+
+      map.addSource('plan-geofence', {
+        type: 'geojson',
+        data: { type: 'FeatureCollection', features: [] },
+      });
+      map.addLayer({
+        id: 'plan-geofence-fill',
+        type: 'fill',
+        source: 'plan-geofence',
+        paint: { 'fill-color': '#F59E0B', 'fill-opacity': 0.08 },
+      });
+      map.addLayer({
+        id: 'plan-geofence-line',
+        type: 'line',
+        source: 'plan-geofence',
+        paint: { 'line-color': '#F59E0B', 'line-width': 2.2, 'line-dasharray': [4, 2] },
+      });
+
+      map.addSource('plan-path', {
+        type: 'geojson',
+        data: { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [] } },
+      });
+      map.addLayer({
+        id: 'plan-path-line',
+        type: 'line',
+        source: 'plan-path',
+        paint: { 'line-color': '#66FCF1', 'line-width': 2.6, 'line-opacity': 0.95 },
       });
 
       // Three.js custom 6-DOF Drone Layer
@@ -347,11 +429,74 @@ export default function Map3DViewport({ drone, onClearTrail, className = '' }: M
       userMarkerRef.current = null;
       liveDroneMarkerRef.current?.remove();
       liveDroneMarkerRef.current = null;
+      wpMarkersRef.current.forEach((m) => m.remove());
+      wpMarkersRef.current = [];
       ro.disconnect();
       map.remove();
       mapRef.current = null;
     };
   }, []);
+
+  // Sync cursor style when drawing in Plan mode
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    map.getCanvas().style.cursor = planTool === 'pan' ? '' : 'crosshair';
+  }, [planTool]);
+
+  // Sync explicit home marker when updated from Plan mode
+  useEffect(() => {
+    if (homeLngLat && mapRef.current) {
+      placeUserDroneMarker(homeLngLat);
+    }
+  }, [homeLngLat]);
+
+  // Sync mission waypoints, survey polygon, and geofence GeoJSON layers
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !styleReadyRef.current) return;
+
+    const surveySrc = map.getSource('plan-survey') as maplibregl.GeoJSONSource | undefined;
+    if (surveySrc) {
+      if (surveyPolygon.length >= 3) {
+        const ring = [...surveyPolygon, surveyPolygon[0]];
+        surveySrc.setData({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [ring] } });
+      } else if (surveyPolygon.length === 2) {
+        surveySrc.setData({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: surveyPolygon } });
+      } else {
+        surveySrc.setData({ type: 'FeatureCollection', features: [] });
+      }
+    }
+
+    const fenceSrc = map.getSource('plan-geofence') as maplibregl.GeoJSONSource | undefined;
+    if (fenceSrc) {
+      if (geofencePolygon.length >= 3) {
+        const ring = [...geofencePolygon, geofencePolygon[0]];
+        fenceSrc.setData({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [ring] } });
+      } else if (geofencePolygon.length === 2) {
+        fenceSrc.setData({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: geofencePolygon } });
+      } else {
+        fenceSrc.setData({ type: 'FeatureCollection', features: [] });
+      }
+    }
+
+    const pathSrc = map.getSource('plan-path') as maplibregl.GeoJSONSource | undefined;
+    if (pathSrc) {
+      const coords = planWaypoints.map((w) => [w.lon, w.lat] as [number, number]);
+      pathSrc.setData({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: coords } });
+    }
+
+    // Update numbered waypoint pins
+    wpMarkersRef.current.forEach((m) => m.remove());
+    wpMarkersRef.current = planWaypoints.map((wp, idx) => {
+      const el = document.createElement('div');
+      const isHome = wp.cmd === 'TAKEOFF';
+      const color = wp.cmd === 'RTL' || wp.cmd === 'LAND' ? '#F59E0B' : '#66FCF1';
+      el.style.cssText = `min-width:22px;height:22px;padding:0 5px;border-radius:999px;background:#0B0C10;border:2px solid ${color};color:${color};font:700 10px JetBrains Mono,monospace;display:flex;align-items:center;justify-content:center;box-shadow:0 0 8px ${color}66;pointer-events:none;`;
+      el.textContent = isHome ? 'T' : String(idx + 1);
+      return new maplibregl.Marker({ element: el }).setLngLat([wp.lon, wp.lat]).addTo(map);
+    });
+  }, [planWaypoints, surveyPolygon, geofencePolygon]);
 
   // Layer switcher — apply immediately using styleReadyRef (never blocked by pending tiles)
   useEffect(() => {
