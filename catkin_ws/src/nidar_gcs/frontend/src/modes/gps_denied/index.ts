@@ -1,7 +1,7 @@
 export const GPS_DENIED_CONFIG = {
   id: 'gps_denied' as const,
   label: 'GPS-Denied',
-  badge: 'GPS-DENIED · 2D SLAM',
+  badge: 'GPS-DENIED · 3D LIDAR',
   accent: '#66FCF1',
   mapKind: 'slam_2d' as const,
   showWallClearance: true,
