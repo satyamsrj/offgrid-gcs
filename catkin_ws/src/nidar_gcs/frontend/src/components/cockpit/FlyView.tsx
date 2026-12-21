@@ -6,6 +6,7 @@ import { Sim3DView } from '@/components/simulation/Sim3DView';
 import { CameraView } from '@/components/camera/CameraView';
 
 const LazyMap3DViewport = lazy(() => import('@/components/Map3D/Map3DViewport'));
+const LazyLidar3DView = lazy(() => import('@/components/map/Lidar3DView'));
 import { EventTimeline, SlideToConfirm, type PendingConfirmation } from '@/components/shared';
 import { LeftRail } from './LeftRail';
 import { CameraPipCard } from './CameraPipCard';
@@ -102,7 +103,7 @@ export const FlyView = memo(function FlyView({
   const [swapped, setSwapped] = useState(false);
   const [pipCollapsed, setPipCollapsed] = useState(false);
   const [hudCollapsed, setHudCollapsed] = useState(false);
-  const [show3D, setShow3D] = useState(true);
+  const [lidarView, setLidarView] = useState<'2d' | '3d'>('2d');
   const [cursorCoords, setCursorCoords] = useState<{ x: number; y: number; cellLabel?: string } | null>(null);
   const [clickPopup, setClickPopup] = useState<MapCoordEvent | null>(null);
 
@@ -138,8 +139,7 @@ export const FlyView = memo(function FlyView({
     />
   );
 
-  const is3DAllowed = profile === 'gps_enabled';
-  const effective3D = is3DAllowed && show3D;
+  const effective3D = profile === 'gps_enabled' || (profile === 'gps_denied' && lidarView === '3d');
 
   return (
     <div className="relative flex-1 flex overflow-hidden min-h-0" style={{ background: '#0B0C10' }}>
@@ -178,17 +178,67 @@ export const FlyView = memo(function FlyView({
           />
         ) : (
           <>
-            {mapNode(false)}
-            <div
-              className="absolute top-3 left-3 z-20 px-2.5 py-1 rounded-md border text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 pointer-events-none"
-              style={{
-                background: 'rgba(31, 40, 51, 0.92)',
-                borderColor: '#66FCF1',
-                color: '#66FCF1',
-              }}
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-[#66FCF1]" />
-              GPS-DENIED · 2D SLAM MAP
+            {lidarView === '3d' ? (
+              <Suspense
+                fallback={
+                  <div className="w-full h-full flex items-center justify-center font-mono text-xs text-[#66FCF1]" style={{ background: '#0B0C10' }}>
+                    Loading 3D LiDAR View...
+                  </div>
+                }
+              >
+                <LazyLidar3DView
+                  key={`lidar3d-${profile}`}
+                  drone={drone}
+                  map={map}
+                  trajectory={trajectory}
+                  arena={arena}
+                  survivors={survivors}
+                  nextWaypoint={nextWaypoint}
+                  plannedWaypoints={plan.waypoints}
+                  onClearTrail={onClearTrail}
+                  className="w-full h-full"
+                />
+              </Suspense>
+            ) : (
+              mapNode(false)
+            )}
+            <div className="absolute top-3 left-3 z-20 flex items-center gap-1.5">
+              <div
+                className="px-2.5 py-1 rounded-md border text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 pointer-events-none"
+                style={{
+                  background: 'rgba(31, 40, 51, 0.92)',
+                  borderColor: '#66FCF1',
+                  color: '#66FCF1',
+                }}
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-[#66FCF1]" />
+                {lidarView === '3d' ? 'GPS-DENIED · 3D LIDAR' : 'GPS-DENIED · 2D SLAM'}
+              </div>
+              <div
+                className="flex items-center rounded-md border p-0.5"
+                style={{ background: 'rgba(31, 40, 51, 0.92)', borderColor: '#2D3A47' }}
+              >
+                {(['2d', '3d'] as const).map((mode) => {
+                  const active = lidarView === mode;
+                  return (
+                    <button
+                      key={mode}
+                      type="button"
+                      onClick={() => {
+                        setLidarView(mode);
+                        setClickPopup(null);
+                      }}
+                      className="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase transition-colors"
+                      style={{
+                        background: active ? 'rgba(102, 252, 241, 0.18)' : 'transparent',
+                        color: active ? '#66FCF1' : '#8A99A8',
+                      }}
+                    >
+                      {mode === '2d' ? '2D Map' : '3D LiDAR'}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </>
         )}
@@ -266,8 +316,8 @@ export const FlyView = memo(function FlyView({
             hwConnected={hwConnected}
             armed={armed}
             readyForTakeoff={readyForTakeoff}
-            show3D={show3D}
-            onToggle3D={() => { setShow3D((v) => !v); setClickPopup(null); }}
+            show3D={effective3D}
+            onToggle3D={() => { setLidarView((v) => (v === '3d' ? '2d' : '3d')); setClickPopup(null); }}
             onOpenConnect={onOpenConnect}
             onRequestConfirm={onRequestConfirm}
             onSimControl={onSimControl}
