@@ -1,7 +1,7 @@
 <a name="readme-top"></a>
 
 <p align="center">
-  <a href="https://github.com/satyamsrj/offgrid-gcs"><img src="./assets/media/intro.gif" alt="OffGrid GCS GPS-Denied Drone Intro Sequence" width="720"></a>
+  <a href="https://github.com/satyamsrj/offgrid-gcs"><img src="./assets/media/intro.gif" alt="OffGrid GCS 3D Drone Intro Sequence" width="100%"></a>
 </p>
 
 <h1 align="center">OffGrid GCS</h1>
@@ -32,19 +32,39 @@
 Switch cleanly between **indoor GPS-denied SLAM** (`0` external map requests, air-gapped), **outdoor GPS-enabled 3D Satellite + Terrain** (MapLibre GL JS + Three.js with offline disk caching), and **3D Simulation Arena** (`Test Flight` quadcopter with interior maze walls)—all inside a frameless **Obsidian Aqua** desktop shell (`#0B0C10` / `#1F2833` / `#66FCF1`).
 
 <details open>
-<summary><kbd>View Live Feature GIFs &amp; Screenshots</kbd></summary>
+<summary><kbd>View Full-Width Live Feature GIFs</kbd></summary>
 
-| 3D Simulation Arena (`Test Flight`) | Full Cockpit Tour (`Fly` → `Setup` → `Params` → `Analyze` → `Settings`) |
-| :---: | :---: |
-| ![Simulation 3D Arena](./assets/media/sim_arena.gif) | ![Cockpit Feature Tour](./assets/media/cockpit_tour.gif) |
+<br />
 
-| Vehicle Setup — PX4 Firmware Upload &amp; USB Ports | PX4 Parameters Editor (`841` Real Params + Import/Export) |
-| :---: | :---: |
-| ![Setup Firmware](./assets/media/setup_firmware.png) | ![PX4 Parameters](./assets/media/params_841.png) |
+### GPS-Denied — 2D SLAM Floorplan ↔ Live 3D LiDAR View (`Orbit` / `Chase` / `Top`)
+<p align="center">
+  <img src="./assets/media/lidar_3d.gif" alt="GPS-Denied 2D Map to 3D LiDAR Toggle" width="100%">
+</p>
 
-| Analyze — Telemetry Plots &amp; Unified `nsh&gt;` Console | Settings — 3 Isolated Modes (`Update Environment`) |
-| :---: | :---: |
-| ![Analyze Terminal](./assets/media/analyze_nsh.png) | ![Settings Profiles](./assets/media/settings_profiles.png) |
+### 3D Simulation Arena (`Test Flight` Drone + Interior Maze Walls)
+<p align="center">
+  <img src="./assets/media/sim_arena.gif" alt="Simulation 3D Arena Test Flight" width="100%">
+</p>
+
+### Vehicle Setup — PX4 Firmware Upload, Sensors, Actuators, ESCs &amp; Geofence
+<p align="center">
+  <img src="./assets/media/setup_firmware.gif" alt="Vehicle Setup Walkthrough" width="100%">
+</p>
+
+### PX4 Parameters Editor (`841` Real Params + Live Search &amp; Import/Export)
+<p align="center">
+  <img src="./assets/media/params_841.gif" alt="PX4 841 Real Parameters Editor" width="100%">
+</p>
+
+### Analyze — Telemetry Plots &amp; Unified `nsh>` MAVLink Console
+<p align="center">
+  <img src="./assets/media/analyze_nsh.gif" alt="Analyze Telemetry and Unified nsh Console" width="100%">
+</p>
+
+### Settings — 3 Isolated Modes (`GPS-Denied`, `GPS-Enabled`, `Simulation`)
+<p align="center">
+  <img src="./assets/media/settings_profiles.gif" alt="Settings 3 Isolated Modes" width="100%">
+</p>
 
 </details>
 
@@ -60,14 +80,15 @@ When running in **GPS-Denied** mode, zero WebGL map code or external tile traffi
 
 ## Core Features of OffGrid GCS
 
-- [GPS-Denied Drone Intro Splash](./catkin_ws/src/nidar_gcs/desktop/splash.html) — Self-contained `780×440` offline GSAP + Canvas 2D intro synced to real `/api/health` boot milestones (`click` / `Esc` to skip), with a drop-in `./assets/intro.webm` video slot and automatic fallback.
+- [3D WebGL Obstacle &amp; Nature Intro Splash](./catkin_ws/src/nidar_gcs/desktop/splash.html) — Self-contained offline Three.js chase-cam intro flying around translucent obstacles, pine trees, rocks, grass, and flowers before orbiting to top-down `OFFGRID GCS` reveal with a flashing 3-mode badge.
+- [GPS-Denied 2D SLAM ↔ 3D LiDAR View](./catkin_ws/src/nidar_gcs/frontend/src/components/map/Lidar3DView.tsx) — Default 2D `OccupancyGridMap` (`/map_2d`) with a lazy-loaded Three.js `3D LiDAR` voxel/point-cloud view (`Orbit`, `Chase`, `Top` cameras, spinning drone rotors, altitude drop-line, and trail).
 - [QGC-Aligned 6-Tab Cockpit](./catkin_ws/src/nidar_gcs/frontend/src/components/cockpit/TopBar.tsx) — Frameless 44 px window with **`Fly` → `Plan` → `Setup` → `Params` → `Analyze` → `Settings`** sequence, clickable `OFFGRID GCS` home logo, flight status pill, and `SlideToConfirm` safety guards.
 - [Strict Dual-Mode Architecture](./catkin_ws/src/nidar_gcs/frontend/src/modes/) — Dedicated [`modes/gps_denied/`](./catkin_ws/src/nidar_gcs/frontend/src/modes/gps_denied/index.ts) and [`modes/gps_enabled/`](./catkin_ws/src/nidar_gcs/frontend/src/modes/gps_enabled/index.ts) modules isolating indoor SLAM features (e.g., Wall Clearance) from outdoor GNSS features.
 - [Lazy-Loaded 3D Satellite + Terrain Map](./catkin_ws/src/nidar_gcs/frontend/src/components/Map3D/Map3DViewport.tsx) — MapLibre GL JS + Three.js 6-DOF quadcopter overlay, **`Sat 3D` / `Street` / `Dark`** layers, **`Orbit` / `Chase` / `Top`** camera modes, browser geolocation + manual `lat, lon` jump, and offline tile caching.
 - [Interactive 3D Simulation Arena](./catkin_ws/src/nidar_gcs/frontend/src/components/simulation/Sim3DView.tsx) — 15×15 m indoor arena with 2.2 m perimeter and interior maze walls, natural drag-orbit, scroll-zoom, altitude drop-line, and built-in **`Test Flight`** loop (`[SIM TEST]`).
 - [Full PX4 Vehicle Setup &amp; Calibration](./catkin_ws/src/nidar_gcs/frontend/src/components/cockpit/SetupView.tsx) — **Summary**, **Firmware** (`.px4`/`.apj`/`.bin` upload, SHA-256 verification, real USB/COM port scan), **Sensors** (`MAV_CMD_PREFLIGHT_CALIBRATION`), **Actuators** (M1–M4), **ESCs**, **Geofence**, **Radio / RC**, **Flight Modes**, **Power**, **Safety**, and **Airframe**.
 - [841 Real PX4 Parameters Editor](./catkin_ws/src/nidar_gcs/frontend/src/components/cockpit/ParamsView.tsx) — Parses real `PARAM_DEFINE_*` definitions from vendored PX4 source + overlays all `41` team overrides from [`fc_params/nidar_fc_load.params`](./fc_params/nidar_fc_load.params), supporting per-profile edits, **Add / Override**, **Import `.params`**, **Export `.params`**, and live MAVLink `PARAM_SET`.
-- [Unified PX4 `nsh&gt;` MAVLink Console](./catkin_ws/src/nidar_gcs/frontend/src/components/cockpit/Px4Terminal.tsx) — Single-block terminal in **Analyze** supporting `help`, `ver all`, `status`, `commander status`, `ekf2 status`, `mavlink status`, `sensors status`, `dmesg`, `param show`, `param get`, `param set`, `cal`, and `clear`.
+- [Unified PX4 `nsh>` MAVLink Console](./catkin_ws/src/nidar_gcs/frontend/src/components/cockpit/Px4Terminal.tsx) — Single-block terminal in **Analyze** supporting `help`, `ver all`, `status`, `commander status`, `ekf2 status`, `mavlink status`, `sensors status`, `dmesg`, `param show`, `param get`, `param set`, `cal`, and `clear`.
 - [Offline Tile Cache Proxy](./catkin_ws/src/nidar_gcs/backend/app/services/tile_cache.py) — Caches satellite, street, dark, and AWS Terrarium RGB DEM terrain tiles locally under `backend/cache/tiles/` (`X-Tile-Cache: HIT / MISS`).
 
 ---
