@@ -103,7 +103,7 @@ export const FlyView = memo(function FlyView({
   const [swapped, setSwapped] = useState(false);
   const [pipCollapsed, setPipCollapsed] = useState(false);
   const [hudCollapsed, setHudCollapsed] = useState(false);
-  const [lidarView, setLidarView] = useState<'2d' | '3d'>('2d');
+  const [lidarView, setLidarView] = useState<'2d' | '3d'>('3d');
   const [cursorCoords, setCursorCoords] = useState<{ x: number; y: number; cellLabel?: string } | null>(null);
   const [clickPopup, setClickPopup] = useState<MapCoordEvent | null>(null);
 
@@ -218,7 +218,7 @@ export const FlyView = memo(function FlyView({
                 className="flex items-center rounded-md border p-0.5"
                 style={{ background: 'rgba(31, 40, 51, 0.92)', borderColor: '#2D3A47' }}
               >
-                {(['2d', '3d'] as const).map((mode) => {
+                {(['3d', '2d'] as const).map((mode) => {
                   const active = lidarView === mode;
                   return (
                     <button
