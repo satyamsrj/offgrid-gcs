@@ -149,7 +149,7 @@ export const SettingsView = memo(function SettingsView({
                   ? 'Live 3D Outdoor Map'
                   : draftProfile === 'simulation'
                   ? 'SITL Gazebo 2D Map'
-                  : '2D SLAM Occupancy Map'}
+                  : '3D LiDAR Voxel / 2D SLAM Map'}
               </strong>
             </span>
             <button
