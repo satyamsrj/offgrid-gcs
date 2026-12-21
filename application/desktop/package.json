@@ -8,7 +8,8 @@
     "ensure-frontend": "node scripts/ensure-frontend.js",
     "dev": "npm run ensure-frontend && node scripts/launch-electron.js",
     "dist:linux": "npm run ensure-frontend && electron-builder --linux",
-    "dist:win": "npm run ensure-frontend && electron-builder --win"
+    "dist:win": "npm run ensure-frontend && electron-builder --win",
+    "dist:win:dir": "npm run ensure-frontend && electron-builder --win --dir"
   },
   "devDependencies": {
     "electron": "^45.8.1",
@@ -25,6 +26,7 @@
       "preload.js",
       "splash.html",
       "splash-preload.js",
+      "assets/**/*",
       "package.json"
     ],
     "extraResources": [
