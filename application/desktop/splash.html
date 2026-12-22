@@ -30,8 +30,8 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
     width: 100%; height: 100%; overflow: hidden;
-    background: #0B0C10;
-    color: #C5C6C7;
+    background: #0A0A0A;
+    color: #F5F5F5;
     font-family: 'JetBrains Mono', monospace;
     user-select: none;
   }
@@ -39,9 +39,9 @@
   #stage {
     position: relative;
     width: 100%; height: 100%;
-    border: 1px solid rgba(69, 162, 158, 0.35);
+    border: 1px solid rgba(249, 115, 22, 0.35);
     overflow: hidden;
-    background: #0B0C10;
+    background: #0A0A0A;
     transition: opacity 0.28s ease-out;
   }
   #stage.fade-out { opacity: 0; }
@@ -68,9 +68,9 @@
     gap: 8px;
     padding: 5px 12px;
     border-radius: 999px;
-    border: 1px solid rgba(102, 252, 241, 0.45);
-    background: rgba(11, 12, 16, 0.78);
-    color: #66FCF1;
+    border: 1px solid rgba(249, 115, 22, 0.55);
+    background: rgba(10, 10, 10, 0.84);
+    color: #F97316;
     font-size: 10px;
     font-weight: 600;
     letter-spacing: 0.16em;
@@ -79,8 +79,8 @@
   }
   #mode-dot {
     width: 6px; height: 6px; border-radius: 50%;
-    background: #66FCF1;
-    box-shadow: 0 0 8px #66FCF1;
+    background: #F97316;
+    box-shadow: 0 0 8px #F97316;
     transition: background 0.16s ease, box-shadow 0.16s ease;
   }
 
@@ -110,15 +110,15 @@
     line-height: 0.9;
     letter-spacing: 0.09em;
     text-transform: uppercase;
-    color: #66FCF1;
-    text-shadow: 0 0 28px rgba(102, 252, 241, 0.45), 0 2px 10px rgba(0, 0, 0, 0.85);
+    color: #FFFFFF;
+    text-shadow: 0 0 28px rgba(249, 115, 22, 0.52), 0 2px 10px rgba(0, 0, 0, 0.9);
   }
   .brand-sub {
     margin-top: 8px;
     font-size: 10px;
     letter-spacing: 0.24em;
     text-transform: uppercase;
-    color: #C5C6C7;
+    color: #F97316;
   }
 
   .hud-bottom {
@@ -129,22 +129,22 @@
     align-items: center;
     justify-content: space-between;
     font-size: 10px;
-    color: rgba(197, 198, 199, 0.72);
+    color: rgba(245, 245, 245, 0.72);
     pointer-events: none;
   }
-  #status-detail { color: #66FCF1; font-weight: 600; }
+  #status-detail { color: #F97316; font-weight: 600; }
   .progress-track {
     position: absolute;
     left: 0; right: 0; bottom: 0;
     height: 3px;
-    background: rgba(31, 40, 51, 0.9);
+    background: rgba(28, 28, 28, 0.95);
     z-index: 6;
   }
   #progress-fill {
     height: 100%;
     width: 12%;
-    background: linear-gradient(90deg, #45A29E, #66FCF1);
-    box-shadow: 0 0 10px rgba(102, 252, 241, 0.55);
+    background: linear-gradient(90deg, #EA580C, #F97316, #FB923C);
+    box-shadow: 0 0 10px rgba(249, 115, 22, 0.6);
     transition: width 0.2s ease-out;
   }
 </style>
@@ -201,9 +201,9 @@ if (window.splashAPI?.onStatus) {
 
 // 3-Mode Flash Sequence in Top-Left
 const modes = [
-  { label: 'GPS-DENIED', color: '#66FCF1' },
-  { label: 'GPS-ENABLED', color: '#34D399' },
-  { label: 'SIMULATION', color: '#F59E0B' },
+  { label: 'GPS-DENIED', color: '#F97316' },
+  { label: 'GPS-ENABLED', color: '#FFFFFF' },
+  { label: 'SIMULATION', color: '#FB923C' },
 ];
 let modeIdx = 0;
 function applyMode(m) {
@@ -224,35 +224,35 @@ const canvas = document.getElementById('intro-canvas');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setClearColor(0x0B0C10, 1);
+renderer.setClearColor(0x0A0A0A, 1);
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0x0B0C10, 0.032);
+scene.fog = new THREE.FogExp2(0x0A0A0A, 0.030);
 
 const camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.1, 120);
 
-scene.add(new THREE.AmbientLight(0x66fcf1, 0.55));
-const keyLight = new THREE.DirectionalLight(0xffffff, 1.4);
+scene.add(new THREE.AmbientLight(0xffffff, 0.48));
+const keyLight = new THREE.DirectionalLight(0xffffff, 1.5);
 keyLight.position.set(10, 18, 12);
 scene.add(keyLight);
 
-// Floor grid (matching Simulation arena theme)
-const grid = new THREE.GridHelper(48, 28, 0x45a29e, 0x1c2c34);
+// Floor grid (Black + White + Orange tactical theme)
+const grid = new THREE.GridHelper(48, 28, 0x3a3a3a, 0x1a1a1a);
 grid.position.y = 0;
 scene.add(grid);
 
-// Helper: Translucent 3D obstacle matching simulation walls
+// Helper: Translucent 3D obstacle matching Black + White + Orange theme
 const wallFillMat = new THREE.MeshBasicMaterial({
-  color: 0x45a29e,
+  color: 0xffffff,
   transparent: true,
-  opacity: 0.24,
+  opacity: 0.10,
   side: THREE.DoubleSide,
   depthWrite: false,
 });
 const wallEdgeMat = new THREE.LineBasicMaterial({
-  color: 0x66fcf1,
+  color: 0xf97316,
   transparent: true,
-  opacity: 0.78,
+  opacity: 0.72,
 });
 
 function addObstacleBox(x, y, z, sx, sy, sz) {
@@ -425,9 +425,9 @@ for (let i = 0; i < 24; i++) {
 
 // ── 3D Quadcopter Drone ─────────────────────────────────────
 const drone = new THREE.Group();
-const bodyMat = new THREE.MeshStandardMaterial({ color: 0x1f2833, metalness: 0.6, roughness: 0.3 });
-const ledMat = new THREE.MeshBasicMaterial({ color: 0x66fcf1 });
-const rotorMat = new THREE.MeshBasicMaterial({ color: 0x66fcf1, transparent: true, opacity: 0.65, side: THREE.DoubleSide });
+const bodyMat = new THREE.MeshStandardMaterial({ color: 0x1c1c1c, metalness: 0.65, roughness: 0.28 });
+const ledMat = new THREE.MeshBasicMaterial({ color: 0xf97316 });
+const rotorMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55, side: THREE.DoubleSide });
 const rotors = [];
 
 drone.add(new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.18, 0.78), bodyMat));
@@ -473,7 +473,7 @@ const trailGeo = new THREE.BufferGeometry();
 trailGeo.setAttribute('position', new THREE.BufferAttribute(trailPositions, 3));
 const trailLine = new THREE.Line(
   trailGeo,
-  new THREE.LineBasicMaterial({ color: 0x66fcf1, transparent: true, opacity: 0.85 })
+  new THREE.LineBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.92 })
 );
 scene.add(trailLine);
 const trailPts = [];
@@ -535,10 +535,10 @@ function animate(now) {
     // Act 3 (3.3s+): Top-down view centered over drone + OFFGRID GCS reveal
     clearInterval(modeTimer);
     modeText.textContent = 'OFFGRID GCS · READY';
-    modeBadge.style.color = '#66FCF1';
-    modeBadge.style.borderColor = 'rgba(102, 252, 241, 0.55)';
-    modeDot.style.background = '#66FCF1';
-    modeDot.style.boxShadow = '0 0 8px #66FCF1';
+    modeBadge.style.color = '#F97316';
+    modeBadge.style.borderColor = 'rgba(249, 115, 22, 0.6)';
+    modeDot.style.background = '#F97316';
+    modeDot.style.boxShadow = '0 0 8px #F97316';
     titleLockup.classList.add('show');
 
     drone.position.set(0, 2.0, 0);

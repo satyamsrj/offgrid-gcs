@@ -29,7 +29,7 @@
   </a>
 </p>
 
-Switch cleanly between **indoor GPS-denied SLAM** (`0` external map requests, air-gapped), **outdoor GPS-enabled 3D Satellite + Terrain** (MapLibre GL JS + Three.js with offline disk caching), and **3D Simulation Arena** (`Test Flight` quadcopter with interior maze walls)—all inside a frameless **Obsidian Aqua** desktop shell (`#0B0C10` / `#1F2833` / `#66FCF1`).
+Switch cleanly between **indoor GPS-denied 3D LiDAR / SLAM** (`0` external map requests, air-gapped), **outdoor GPS-enabled 3D Satellite + Terrain** (MapLibre GL JS + Three.js with mission planning, survey grids, geofence &amp; QGC `.plan` export), and **3D Simulation Arena** (`Test Flight` quadcopter with interior maze walls)—with instant **Dark (`Black + White + Orange`)** and **Light (`Teal + White + Charcoal`)** themes toggled via the **Moon / Sun** icon in **Settings**.
 
 <details open>
 <summary><kbd>View Full-Width Live Feature GIFs</kbd></summary>
@@ -80,7 +80,8 @@ When running in **GPS-Denied** mode, zero WebGL map code or external tile traffi
 
 ## Core Features of OffGrid GCS
 
-- [3D WebGL Obstacle &amp; Nature Intro Splash](./catkin_ws/src/nidar_gcs/desktop/splash.html) — Self-contained offline Three.js chase-cam intro flying around translucent obstacles, pine trees, rocks, grass, and flowers before orbiting to top-down `OFFGRID GCS` reveal with a flashing 3-mode badge.
+- [Dual Dark / Light Theme System](./catkin_ws/src/nidar_gcs/frontend/src/hooks/useTheme.ts) — Instant **Sun / Moon** toggle inside **Settings** switching all views (`Fly`, `Plan`, `Setup`, `Params`, `Analyze`, `Settings`, and `Lidar3DView`) between **Dark (`#0A0A0A` / `#FFFFFF` / `#F97316`)** and **Light (`#F5F7F7` / `#262A2D` / `#0D9488`)**.
+- [3D WebGL Obstacle &amp; Nature Intro Splash](./catkin_ws/src/nidar_gcs/desktop/splash.html) — Self-contained offline Three.js chase-cam intro in the **Black + White + Orange** dark theme flying around orange-edged translucent obstacles, pine trees, rocks, grass, and flowers before orbiting to top-down `OFFGRID GCS` reveal with a flashing 3-mode badge.
 - [GPS-Denied 2D SLAM ↔ 3D LiDAR View](./catkin_ws/src/nidar_gcs/frontend/src/components/map/Lidar3DView.tsx) — Default 2D `OccupancyGridMap` (`/map_2d`) with a lazy-loaded Three.js `3D LiDAR` voxel/point-cloud view (`Orbit`, `Chase`, `Top` cameras, spinning drone rotors, altitude drop-line, and trail).
 - [QGC-Aligned 6-Tab Cockpit](./catkin_ws/src/nidar_gcs/frontend/src/components/cockpit/TopBar.tsx) — Frameless 44 px window with **`Fly` → `Plan` → `Setup` → `Params` → `Analyze` → `Settings`** sequence, clickable `OFFGRID GCS` home logo, flight status pill, and `SlideToConfirm` safety guards.
 - [Strict Dual-Mode Architecture](./catkin_ws/src/nidar_gcs/frontend/src/modes/) — Dedicated [`modes/gps_denied/`](./catkin_ws/src/nidar_gcs/frontend/src/modes/gps_denied/index.ts) and [`modes/gps_enabled/`](./catkin_ws/src/nidar_gcs/frontend/src/modes/gps_enabled/index.ts) modules isolating indoor SLAM features (e.g., Wall Clearance) from outdoor GNSS features.

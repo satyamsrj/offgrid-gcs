@@ -1,6 +1,7 @@
 import { memo, useEffect, useState } from 'react';
-import { Camera, Cpu, Radio, RefreshCw, Server, Wifi } from 'lucide-react';
+import { Camera, Cpu, Moon, Radio, RefreshCw, Server, Sun, Wifi } from 'lucide-react';
 import { API_BASE } from '@/services/apiBase';
+import { useTheme } from '@/hooks/useTheme';
 import type { OperatingProfile } from './cockpitTypes';
 import type { HardwareLinks } from '@/store';
 
@@ -39,6 +40,7 @@ export const SettingsView = memo(function SettingsView({
   const [hwDef, setHwDef] = useState<{ drone_name?: string; host?: string; ros_port?: number } | null>(null);
   const [savingCam, setSavingCam] = useState(false);
   const [saveMsg, setSaveMsg] = useState('');
+  const { isDark, toggleTheme } = useTheme();
 
   useEffect(() => {
     setDraftProfile(profile);
@@ -96,9 +98,26 @@ export const SettingsView = memo(function SettingsView({
       <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-4 font-mono">
         {/* Operating Profile Card */}
         <section className="glass-panel rounded-xl p-4 space-y-3">
-          <div className="flex items-center gap-2 font-display text-[18px] font-extrabold uppercase tracking-[0.07em] text-[#66FCF1] leading-none">
-            <Server size={15} color="#66FCF1" />
-            Environment
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 font-display text-[18px] font-extrabold uppercase tracking-[0.07em] text-[#66FCF1] leading-none">
+              <Server size={15} color="var(--accent-primary)" />
+              Environment
+            </div>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              title={isDark ? 'Switch to Light Mode (Teal · White · Charcoal)' : 'Switch to Dark Mode (Black · White · Orange)'}
+              aria-label="Toggle Light or Dark Mode"
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-[10px] font-mono font-bold uppercase transition-colors"
+              style={{
+                borderColor: 'var(--border-strong)',
+                background: 'var(--accent-soft)',
+                color: 'var(--accent-primary)',
+              }}
+            >
+              {isDark ? <Moon size={13} /> : <Sun size={13} />}
+              {isDark ? 'Dark' : 'Light'}
+            </button>
           </div>
           <div className="grid grid-cols-3 gap-2">
             <button

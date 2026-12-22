@@ -1,5 +1,4 @@
-/* Same fonts and weights as before, bundled into the build instead of fetched from Google Fonts:
-   the GCS must work with no internet connection (Mission Brief §7). */
+/* Offline bundled fonts — zero internet required */
 @import '@fontsource/barlow-condensed/600.css';
 @import '@fontsource/barlow-condensed/700.css';
 @import '@fontsource/barlow-condensed/800.css';
@@ -17,45 +16,77 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  /* Obsidian Aqua Theme (User Palette) */
-  --bg-void: #0B0C10;          /* Deep Obsidian void & map background */
-  --bg-surface: #1F2833;       /* Charcoal slate panels, top bar & cards */
-  --bg-subtle: #141A22;        /* Subtle nested inputs & grid cells */
-  --bg-hover: #283442;         /* Hover state for buttons/cells */
-  --border-subtle: rgba(69, 162, 158, 0.24); /* Crisp muted-teal hairline */
-  --border-strong: rgba(102, 252, 241, 0.42); /* Active accent border */
+/* ─── Theme 3 (Dark Default): Black + White + Orange ─────────── */
+:root,
+[data-theme='dark'] {
+  --bg-void: #0A0A0A;
+  --bg-surface: #141414;
+  --bg-subtle: #1C1C1C;
+  --bg-hover: #262626;
+  --header-bg: #111111;
+  --header-text: #FFFFFF;
+  --border-subtle: #2B2B2B;
+  --border-strong: rgba(249, 115, 22, 0.55);
 
-  /* Typography */
-  --text-primary: #C5C6C7;     /* Soft silver primary text */
-  --text-secondary: #9EA4AA;   /* Body text & icons */
-  --text-muted: #7C848D;       /* Labels & units */
+  --text-primary: #F5F5F5;
+  --text-secondary: #D4D4D4;
+  --text-muted: #8A8A8A;
 
-  /* Semantic Accents */
-  --accent-primary: #66FCF1;   /* Electric aqua: active tab, logo, drone */
-  --accent-secondary: #45A29E; /* Muted teal: secondary controls & borders */
-  --accent-soft: rgba(102, 252, 241, 0.12);
-  --status-nominal: #34D399;   /* Ready / VIO Lock / Connected */
-  --status-caution: #F59E0B;   /* Standby / Manual / Hold */
-  --status-critical: #EF4444;  /* Failsafe / Clear Mission / E-Stop */
+  --accent-primary: #F97316;   /* High-vis safety orange */
+  --accent-secondary: #EA580C;
+  --accent-soft: rgba(249, 115, 22, 0.14);
+  --status-nominal: #22C55E;
+  --status-caution: #F97316;
+  --status-critical: #EF4444;
 
-  /* Legacy aliases mapped onto Obsidian Aqua */
-  --c-bg: #0B0C10;
-  --c-surface: #1F2833;
-  --c-surface-2: #141A22;
-  --c-border: rgba(69, 162, 158, 0.24);
-  --c-border-soft: rgba(102, 252, 241, 0.35);
-  --c-text: #C5C6C7;
-  --c-text-2: #9EA4AA;
-  --c-muted: #7C848D;
-  --c-dim: #7C848D;
-  --c-ok: #34D399;
-  --c-warn: #F59E0B;
-  --c-critical: #EF4444;
-  --c-info: #66FCF1;
-  --c-waypoint: #66FCF1;
+  --panel-glass: rgba(20, 20, 20, 0.94);
+  --panel-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
+  --scroll-thumb: rgba(249, 115, 22, 0.45);
+
+  /* Legacy aliases */
+  --c-bg: var(--bg-void);
+  --c-surface: var(--bg-surface);
+  --c-surface-2: var(--bg-subtle);
+  --c-border: var(--border-subtle);
+  --c-border-soft: var(--border-strong);
+  --c-text: var(--text-primary);
+  --c-text-2: var(--text-secondary);
+  --c-muted: var(--text-muted);
+  --c-dim: var(--text-muted);
+  --c-ok: var(--status-nominal);
+  --c-warn: var(--status-caution);
+  --c-critical: var(--status-critical);
+  --c-info: var(--accent-primary);
+  --c-waypoint: var(--accent-primary);
   --sp-1: 4px; --sp-2: 8px; --sp-3: 12px;
   --fs-label: 10px; --fs-value: 12px; --fs-title: 10px;
+}
+
+/* ─── Theme 4 (Light Mode): Teal + White + Charcoal ──────────── */
+[data-theme='light'] {
+  --bg-void: #F5F7F7;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #EDF1F1;
+  --bg-hover: #E1E8E8;
+  --header-bg: #262A2D;        /* Calm matte charcoal top bar */
+  --header-text: #FFFFFF;
+  --border-subtle: #D5DEDE;
+  --border-strong: rgba(13, 148, 136, 0.55);
+
+  --text-primary: #1F2427;
+  --text-secondary: #434B50;
+  --text-muted: #68737A;
+
+  --accent-primary: #0D9488;   /* Calm alpine teal */
+  --accent-secondary: #14B8A6;
+  --accent-soft: rgba(13, 148, 136, 0.12);
+  --status-nominal: #059669;
+  --status-caution: #D97706;
+  --status-critical: #DC2626;
+
+  --panel-glass: rgba(255, 255, 255, 0.96);
+  --panel-shadow: 0 2px 10px rgba(31, 36, 39, 0.08);
+  --scroll-thumb: rgba(13, 148, 136, 0.42);
 }
 
 .tabular { font-variant-numeric: tabular-nums; }
@@ -74,6 +105,7 @@ html, body, #root {
   font-family: 'IBM Plex Sans', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.18s ease, color 0.18s ease;
 }
 
 /* ─── Scrollbar ──────────────────────────────────────────────── */
@@ -85,11 +117,11 @@ html, body, #root {
   background: var(--bg-subtle);
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(69, 162, 158, 0.45);
+  background: var(--scroll-thumb);
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #66FCF1;
+  background: var(--accent-primary);
 }
 
 /* ─── Electron Frameless Window Drag Regions ────────────────── */
@@ -106,7 +138,7 @@ html, body, #root {
   -webkit-app-region: no-drag;
 }
 
-/* ─── Obsidian Aqua Containers & Typography ──────────────────── */
+/* ─── Typography & Containers ───────────────────────────────── */
 .font-display {
   font-family: 'Barlow Condensed', 'IBM Plex Sans', sans-serif;
   letter-spacing: 0.04em;
@@ -118,9 +150,9 @@ html, body, #root {
 }
 
 .glass-panel {
-  background: rgba(31, 40, 51, 0.94);
+  background: var(--panel-glass);
   border: 1px solid var(--border-subtle);
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+  box-shadow: var(--panel-shadow);
 }
 
 .glass-bar {
@@ -141,6 +173,138 @@ html, body, #root {
   font-size: 0.65rem;
   font-weight: 600;
   color: var(--text-secondary);
+}
+
+/* ─── Global Theme Remap for Existing Hardcoded Palette Classes ─ */
+/* Ensures Fly, Plan, Setup, Params, Analyze & Settings switch together cleanly */
+
+[data-theme='dark'] .text-\[\#66FCF1\],
+[data-theme='dark'] .text-\[\#45A29E\],
+[data-theme='light'] .text-\[\#66FCF1\],
+[data-theme='light'] .text-\[\#45A29E\] {
+  color: var(--accent-primary) !important;
+}
+
+[data-theme='dark'] .text-\[\#C5C6C7\],
+[data-theme='light'] .text-\[\#C5C6C7\] {
+  color: var(--text-primary) !important;
+}
+
+[data-theme='dark'] .text-\[\#9EA4AA\],
+[data-theme='light'] .text-\[\#9EA4AA\] {
+  color: var(--text-secondary) !important;
+}
+
+[data-theme='dark'] .bg-\[\#0B0C10\],
+[data-theme='light'] .bg-\[\#0B0C10\] {
+  background-color: var(--bg-void) !important;
+}
+
+[data-theme='dark'] .bg-\[\#1F2833\],
+[data-theme='light'] .bg-\[\#1F2833\] {
+  background-color: var(--bg-surface) !important;
+}
+
+[data-theme='dark'] .bg-\[\#141A22\],
+[data-theme='light'] .bg-\[\#141A22\] {
+  background-color: var(--bg-subtle) !important;
+}
+
+[data-theme='dark'] .hover\:bg-\[\#263240\]:hover,
+[data-theme='light'] .hover\:bg-\[\#263240\]:hover {
+  background-color: var(--bg-hover) !important;
+}
+
+[data-theme='dark'] .border-\[\#2D3A47\],
+[data-theme='dark'] .border-\[\#3E5161\],
+[data-theme='light'] .border-\[\#2D3A47\],
+[data-theme='light'] .border-\[\#3E5161\] {
+  border-color: var(--border-subtle) !important;
+}
+
+/* Inline background & accent remaps so legacy style={{ background: '#0B0C10' }} switches cleanly */
+[data-theme='dark'] [style*='background: rgb(11, 12, 16)'],
+[data-theme='dark'] [style*='background: rgba(11, 12, 16'],
+[data-theme='light'] [style*='background: rgb(11, 12, 16)'],
+[data-theme='light'] [style*='background: rgba(11, 12, 16'] {
+  background: var(--bg-void) !important;
+}
+
+[data-theme='dark'] [style*='background: rgb(31, 40, 51)'],
+[data-theme='dark'] [style*='background: rgba(31, 40, 51'],
+[data-theme='light'] [style*='background: rgb(31, 40, 51)'],
+[data-theme='light'] [style*='background: rgba(31, 40, 51'] {
+  background: var(--bg-surface) !important;
+}
+
+[data-theme='dark'] [style*='background: rgb(20, 26, 34)'],
+[data-theme='light'] [style*='background: rgb(20, 26, 34)'] {
+  background: var(--bg-subtle) !important;
+}
+
+[data-theme='dark'] [style*='border-color: rgb(45, 58, 71)'],
+[data-theme='dark'] [style*='border-color: rgb(62, 81, 97)'],
+[data-theme='light'] [style*='border-color: rgb(45, 58, 71)'],
+[data-theme='light'] [style*='border-color: rgb(62, 81, 97)'] {
+  border-color: var(--border-subtle) !important;
+}
+
+[data-theme='dark'] [style*='color: rgb(197, 198, 199)'],
+[data-theme='light'] [style*='color: rgb(197, 198, 199)'] {
+  color: var(--text-primary) !important;
+}
+
+[data-theme='dark'] [style*='color: rgb(158, 164, 170)'],
+[data-theme='light'] [style*='color: rgb(158, 164, 170)'] {
+  color: var(--text-secondary) !important;
+}
+
+[data-theme='dark'] input,
+[data-theme='dark'] select,
+[data-theme='dark'] textarea,
+[data-theme='light'] input,
+[data-theme='light'] select,
+[data-theme='light'] textarea {
+  color: var(--text-primary);
+}
+
+[data-theme='dark'] [style*='border-color: rgb(102, 252, 241)'],
+[data-theme='light'] [style*='border-color: rgb(102, 252, 241)'] {
+  border-color: var(--accent-primary) !important;
+}
+
+[data-theme='dark'] [style*='color: rgb(102, 252, 241)'],
+[data-theme='light'] [style*='color: rgb(102, 252, 241)'] {
+  color: var(--accent-primary) !important;
+}
+
+[data-theme='dark'] [style*='background: rgb(102, 252, 241)'],
+[data-theme='light'] [style*='background: rgb(102, 252, 241)'] {
+  background: var(--accent-primary) !important;
+}
+
+[data-theme='dark'] [style*='background: rgba(102, 252, 241'],
+[data-theme='light'] [style*='background: rgba(102, 252, 241'] {
+  background: var(--accent-soft) !important;
+}
+
+[data-theme='dark'] .bg-\[\#66FCF1\],
+[data-theme='light'] .bg-\[\#66FCF1\] {
+  background-color: var(--accent-primary) !important;
+}
+
+/* Light mode charcoal top bar keeps crisp white nav text */
+[data-theme='light'] header.app-drag {
+  background: var(--header-bg) !important;
+  border-color: #1A1E21 !important;
+  color: var(--header-text) !important;
+}
+[data-theme='light'] header.app-drag .text-\[\#C5C6C7\] {
+  color: #F1F5F5 !important;
+}
+[data-theme='light'] header.app-drag .bg-\[\#1F2833\] {
+  background-color: #33383C !important;
+  border-color: #454C52 !important;
 }
 
 /* ─── Status dot ─────────────────────────────────────────────── */

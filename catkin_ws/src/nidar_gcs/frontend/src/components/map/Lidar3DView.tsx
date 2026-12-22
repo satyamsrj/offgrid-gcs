@@ -131,8 +131,9 @@ export default function Lidar3DView({
     if (!host) return;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0b0c10);
-    scene.fog = new THREE.FogExp2(0x0b0c10, 0.018);
+    const isLightInit = document.documentElement.dataset.theme === 'light';
+    scene.background = new THREE.Color(isLightInit ? 0xf5f7f7 : 0x0a0a0a);
+    scene.fog = new THREE.FogExp2(isLightInit ? 0xf5f7f7 : 0x0a0a0a, 0.016);
 
     const camera = new THREE.PerspectiveCamera(50, Math.max(1, host.clientWidth) / Math.max(1, host.clientHeight), 0.1, 200);
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -149,16 +150,24 @@ export default function Lidar3DView({
     backLight.position.set(-14, 10, -10);
     scene.add(backLight);
 
-    // Local NED reference grid
-    const grid = new THREE.GridHelper(40, 40, 0x2d4048, 0x18212b);
+    // Local NED reference grid (switches cleanly with Dark / Light theme)
+    let grid = new THREE.GridHelper(
+      40,
+      40,
+      isLightInit ? 0x94a3b8 : 0x3a3a3a,
+      isLightInit ? 0xdbe4e6 : 0x1c1c1c
+    );
     grid.position.y = 0;
     scene.add(grid);
 
     // Origin reticle at (0, 0, 0)
-    const originRing = new THREE.Mesh(
-      new THREE.RingGeometry(0.28, 0.36, 32),
-      new THREE.MeshBasicMaterial({ color: 0x66fcf1, side: THREE.DoubleSide, transparent: true, opacity: 0.75 })
-    );
+    const originMat = new THREE.MeshBasicMaterial({
+      color: isLightInit ? 0x0d9488 : 0xf97316,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.8,
+    });
+    const originRing = new THREE.Mesh(new THREE.RingGeometry(0.28, 0.36, 32), originMat);
     originRing.rotation.x = -Math.PI / 2;
     originRing.position.y = 0.01;
     scene.add(originRing);
@@ -186,14 +195,18 @@ export default function Lidar3DView({
     // Batched 3D wall voxels from /map_2d occupied cells
     let voxelMesh: THREE.InstancedMesh | null = null;
     const voxelMat = new THREE.MeshStandardMaterial({
-      color: 0x45a29e,
-      emissive: 0x12383a,
+      color: isLightInit ? 0x0d9488 : 0xf97316,
+      emissive: isLightInit ? 0x064e48 : 0x3b1502,
       roughness: 0.4,
       metalness: 0.15,
       transparent: true,
-      opacity: 0.72,
+      opacity: isLightInit ? 0.62 : 0.68,
     });
-    const edgeMat = new THREE.LineBasicMaterial({ color: 0x66fcf1, transparent: true, opacity: 0.28 });
+    const edgeMat = new THREE.LineBasicMaterial({
+      color: isLightInit ? 0x262a2d : 0xf97316,
+      transparent: true,
+      opacity: isLightInit ? 0.35 : 0.42,
+    });
     let lastMapStamp = -1;
     let lastMapLen = -1;
 
@@ -216,27 +229,57 @@ export default function Lidar3DView({
     scene.add(droneGroup);
 
     const dropGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
-    const dropLine = new THREE.Line(
-      dropGeo,
-      new THREE.LineDashedMaterial({ color: 0x66fcf1, dashSize: 0.15, gapSize: 0.1, transparent: true, opacity: 0.75 })
-    );
+    const dropMat = new THREE.LineDashedMaterial({
+      color: isLightInit ? 0x0d9488 : 0xf97316,
+      dashSize: 0.15,
+      gapSize: 0.1,
+      transparent: true,
+      opacity: 0.85,
+    });
+    const dropLine = new THREE.Line(dropGeo, dropMat);
     scene.add(dropLine);
 
-    const shadowRing = new THREE.Mesh(
-      new THREE.RingGeometry(0.18, 0.24, 24),
-      new THREE.MeshBasicMaterial({ color: 0x66fcf1, transparent: true, opacity: 0.5, side: THREE.DoubleSide })
-    );
+    const shadowMat = new THREE.MeshBasicMaterial({
+      color: isLightInit ? 0x0d9488 : 0xf97316,
+      transparent: true,
+      opacity: 0.55,
+      side: THREE.DoubleSide,
+    });
+    const shadowRing = new THREE.Mesh(new THREE.RingGeometry(0.18, 0.24, 24), shadowMat);
     shadowRing.rotation.x = -Math.PI / 2;
     shadowRing.position.y = 0.015;
     scene.add(shadowRing);
 
     // Trajectory 3D line
     const trailGeo = new THREE.BufferGeometry();
-    const trailLine = new THREE.Line(
-      trailGeo,
-      new THREE.LineBasicMaterial({ color: 0x66fcf1, transparent: true, opacity: 0.85 })
-    );
+    const trailMat = new THREE.LineBasicMaterial({
+      color: isLightInit ? 0x0d9488 : 0xf97316,
+      transparent: true,
+      opacity: 0.9,
+    });
+    const trailLine = new THREE.Line(trailGeo, trailMat);
     scene.add(trailLine);
+
+    // Watch live data-theme changes so 3D viewport updates immediately on Sun/Moon toggle
+    const applySceneTheme = () => {
+      const light = document.documentElement.dataset.theme === 'light';
+      const bg = light ? 0xf5f7f7 : 0x0a0a0a;
+      const accent = light ? 0x0d9488 : 0xf97316;
+      scene.background = new THREE.Color(bg);
+      scene.fog = new THREE.FogExp2(bg, 0.016);
+      originMat.color.setHex(accent);
+      voxelMat.color.setHex(accent);
+      voxelMat.emissive.setHex(light ? 0x064e48 : 0x3b1502);
+      edgeMat.color.setHex(light ? 0x262a2d : 0xf97316);
+      dropMat.color.setHex(accent);
+      shadowMat.color.setHex(accent);
+      trailMat.color.setHex(accent);
+      scene.remove(grid);
+      grid = new THREE.GridHelper(40, 40, light ? 0x94a3b8 : 0x3a3a3a, light ? 0xdbe4e6 : 0x1c1c1c);
+      scene.add(grid);
+    };
+    const themeObs = new MutationObserver(applySceneTheme);
+    themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
     // Marker group for next waypoint, planned waypoints, and survivors
     const markersGroup = new THREE.Group();
@@ -572,6 +615,7 @@ export default function Lidar3DView({
     raf = requestAnimationFrame(animate);
 
     return () => {
+      themeObs.disconnect();
       cancelAnimationFrame(raf);
       ro.disconnect();
       dom.removeEventListener('pointerdown', onDown);
