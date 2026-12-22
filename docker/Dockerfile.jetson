@@ -1,7 +1,7 @@
 ############################################################
 # NIDAR ONBOARD image for the Jetson Orin Nano (arm64): the flight stack, built in.
 #
-# PLANNING_DOCS/jetson_orin_hardware_implementation_guide_2026-10-23.md, section 5.
+# docs/plans/jetson_orin_hardware_implementation_guide_2026-10-23.md, section 5.
 # Built ON THE JETSON from a repo checkout by scripts/jetson_onboard.sh image, which assembles
 # the build context (docker/jetson/make_context.sh): the catkin sources minus the simulator-only
 # packages and the GCS, plus the few simulation files the config generator edits.
@@ -16,7 +16,7 @@
 # nidar_hardware/scripts/trt_detector_server.py), which JetPack 6 only ships for 22.04.
 #
 # Configuration is NOT baked in: the host directory ~/nidar_onboard/config is mounted over
-# catkin_ws/src/nidar_config/config (scripts/jetson_onboard.sh init-config seeds it from this
+# catkin_ws/src/nidar/nidar_config/config (scripts/jetson_onboard.sh init-config seeds it from this
 # image), so measured mounts and addresses survive image updates. Logs: ~/nidar_onboard/logs.
 ############################################################
 ARG BASE_IMAGE=ros:noetic-ros-base-focal
@@ -61,7 +61,7 @@ RUN geographiclib-get-geoids egm96-5
 
 ############################################################
 # Livox-SDK2 for the vendored livox_ros_driver2 (Mid-360). Pinned to the commit the workspace was
-# built and tested against (docker/Dockerfile, catkin_ws/src/livox_ros_driver2/VENDORED.md).
+# built and tested against (docker/Dockerfile, catkin_ws/src/third_party/livox_ros_driver2/VENDORED.md).
 ############################################################
 RUN git clone https://github.com/Livox-SDK/Livox-SDK2.git /tmp/Livox-SDK2 && \
     cd /tmp/Livox-SDK2 && git checkout c0796f04c143143899c87a773d9f6b7136453c0b && \

@@ -1,6 +1,0 @@
-desktop/node_modules/
-/dist/
-logs/
-*.log
-__pycache__/
-*.pyc

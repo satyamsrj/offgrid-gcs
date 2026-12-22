@@ -1,0 +1,24 @@
+# Heavy / local / generated outputs
+build/
+dist/
+catkin_ws/build/
+catkin_ws/devel/
+catkin_ws/logs/
+**/node_modules/
+**/dist/
+**/__pycache__/
+**/weights/
+simulation/
+assets/media/
+**/*.onnx
+**/*.ulg
+**/*.bag
+**/*.mcap
+**/*.stl
+**/*.STL
+
+# Tracked dirs hidden from default AI indexing (pass paths explicitly when needed)
+catkin_ws/src/third_party/
+catkin_ws/src/sim/
+docs/patches/
+fc_params/

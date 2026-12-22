@@ -12,9 +12,9 @@ recovery needs to be one command rather than a re-derivation. Run it, then rebui
 import os, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-EDM = os.path.join(ROOT, 'catkin_ws/src/nidar_mission/scripts/mission_manager.py')
-FSM = os.path.join(ROOT, 'catkin_ws/src/fuel/fuel_planner/exploration_manager/src/fast_exploration_fsm.cpp')
-HDR = os.path.join(ROOT, 'catkin_ws/src/fuel/fuel_planner/exploration_manager/include/exploration_manager/fast_exploration_fsm.h')
+EDM = os.path.join(ROOT, 'catkin_ws/src/nidar/nidar_mission/scripts/mission_manager.py')
+FSM = os.path.join(ROOT, 'catkin_ws/src/third_party/fuel/fuel_planner/exploration_manager/src/fast_exploration_fsm.cpp')
+HDR = os.path.join(ROOT, 'catkin_ws/src/third_party/fuel/fuel_planner/exploration_manager/include/exploration_manager/fast_exploration_fsm.h')
 
 changed = []
 

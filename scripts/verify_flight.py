@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Score a flight against the seven acceptance criteria in
-PLANNING_DOCS/airframe_arena_fit_root_cause_and_plan_2026-09-06.md.
+docs/plans/airframe_arena_fit_root_cause_and_plan_2026-09-06.md.
 
 Everything here is measured from GROUND TRUTH (Gazebo) and the arena STL, never from the
 estimator, because the whole class of bug this exists to catch is "the vehicle is not where the

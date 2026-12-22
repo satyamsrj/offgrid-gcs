@@ -114,7 +114,7 @@ def main():
         print("")
         print(" Standalone Hardware Node Unit Tests (No ROS/Docker Required):")
         print("   python run.py --hardware")
-        print("   python catkin_ws/src/nidar_hardware/test/test_hw_nodes.py")
+        print("   python catkin_ws/src/nidar/nidar_hardware/test/test_hw_nodes.py")
         print("")
         print(" Run 'python run.py help' to view all CLI commands.")
         print("=" * 80)

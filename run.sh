@@ -85,11 +85,11 @@ if [ "$FIRST_ARG" = "hardware" ] || [ "$FIRST_ARG" = "--hardware" ] || [ "$FIRST
         else
             PY_CMD="python"
         fi
-        "$PY_CMD" "$REPO_ROOT/catkin_ws/src/nidar_hardware/test/test_hw_nodes.py" "$@"
-        if [ -f "$REPO_ROOT/catkin_ws/src/nidar_qa/scripts/verify_fix_parity.sh" ]; then
+        "$PY_CMD" "$REPO_ROOT/catkin_ws/src/nidar/nidar_hardware/test/test_hw_nodes.py" "$@"
+        if [ -f "$REPO_ROOT/catkin_ws/src/nidar/nidar_qa/scripts/verify_fix_parity.sh" ]; then
             echo ""
             echo "[*] Running pre-flight parity gate (verify_fix_parity.sh)..."
-            bash "$REPO_ROOT/catkin_ws/src/nidar_qa/scripts/verify_fix_parity.sh"
+            bash "$REPO_ROOT/catkin_ws/src/nidar/nidar_qa/scripts/verify_fix_parity.sh"
         fi
         exit 0
     fi
@@ -98,8 +98,8 @@ fi
 if [ "$FIRST_ARG" = "clean" ] || [ "$FIRST_ARG" = "--clean" ]; then
     print_header
     echo "[*] Stopping simulation, ROS, Gazebo, PX4, FAST-LIO, and FUEL processes..."
-    if [ -x "$REPO_ROOT/catkin_ws/src/nidar_bringup/scripts/stop_sim.sh" ]; then
-        bash "$REPO_ROOT/catkin_ws/src/nidar_bringup/scripts/stop_sim.sh"
+    if [ -x "$REPO_ROOT/catkin_ws/src/nidar/nidar_bringup/scripts/stop_sim.sh" ]; then
+        bash "$REPO_ROOT/catkin_ws/src/nidar/nidar_bringup/scripts/stop_sim.sh"
     else
         killall -9 rosmaster rosout roslaunch gzserver gzclient px4 mavros_node rostopic rviz 2>/dev/null || true
         pkill -f flight_envelope_guard.py 2>/dev/null || true
@@ -175,7 +175,7 @@ if [ "$IS_INSIDE_CONTAINER" = "true" ] || { [ -f "/opt/ros/noetic/setup.bash" ] 
     PX4_BUILD_DIR="$REPO_ROOT/simulation/PX4-Autopilot-v${PX4_SIM_VERSION}/build/px4_sitl_default"
     if [ "$RUN_GCS" = "0" ] && [ ! -d "$PX4_BUILD_DIR" ]; then
         echo "Notice: PX4 v${PX4_SIM_VERSION} SITL build artifacts missing. Compiling via nidar_platform/scripts/build_px4.sh..."
-        "$REPO_ROOT/catkin_ws/src/nidar_platform/scripts/build_px4.sh"
+        "$REPO_ROOT/catkin_ws/src/nidar/nidar_platform/scripts/build_px4.sh"
     elif [ "$RUN_GCS" = "0" ]; then
         echo "PX4 v${PX4_SIM_VERSION} SITL target is compiled and ready."
     fi
@@ -196,7 +196,7 @@ if [ "$IS_INSIDE_CONTAINER" = "true" ] || { [ -f "/opt/ros/noetic/setup.bash" ] 
 
     if [ "$RUN_GCS" = "1" ]; then
         echo "[2/3] Launching NIDAR Web GCS on http://localhost:8000..."
-        exec "$REPO_ROOT/catkin_ws/src/nidar_gcs/scripts/start_gcs.sh" "$@"
+        exec "$REPO_ROOT/gcs/scripts/start_gcs.sh" "$@"
     fi
 
     echo "[2/3] Sourcing simulation workspace paths..."
@@ -221,7 +221,7 @@ if ! command -v docker >/dev/null 2>&1; then
     echo ""
     echo "Alternatively, to run offline hardware node unit tests on this machine:"
     echo "  ./run.sh --hardware"
-    echo "  python3 catkin_ws/src/nidar_hardware/test/test_hw_nodes.py"
+    echo "  python3 catkin_ws/src/nidar/nidar_hardware/test/test_hw_nodes.py"
     exit 1
 fi
 

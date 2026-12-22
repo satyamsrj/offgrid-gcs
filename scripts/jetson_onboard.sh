@@ -1,6 +1,6 @@
 #!/bin/bash
 # NIDAR onboard (Jetson Orin Nano) helper. Run ON THE JETSON from the repo checkout.
-# Guide: PLANNING_DOCS/jetson_orin_hardware_implementation_guide_2026-10-23.md (section 5).
+# Guide: docs/plans/jetson_orin_hardware_implementation_guide_2026-10-23.md (section 5).
 #
 #   scripts/jetson_onboard.sh check         host checks: JetPack, Docker, UART, addresses, LiDAR, camera
 #   scripts/jetson_onboard.sh image         build the self-contained image nidar-onboard (30-90 min)
@@ -21,19 +21,19 @@
 #
 # bringup passes LIDAR=0 CAMERA=0 SKIP_PARAM_CHECK=1 through to hw_bringup.sh.
 # Host directories: $NIDAR_HOME (default ~/nidar_onboard)/config is mounted over the image's
-# catkin_ws/src/nidar_config/config, $NIDAR_HOME/logs over its logs/.
+# catkin_ws/src/nidar/nidar_config/config, $NIDAR_HOME/logs over its logs/.
 set -e
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 IMAGE=${IMAGE:-nidar-onboard}
 CONTAINER=${CONTAINER:-nidar_onboard}
 NIDAR_HOME=${NIDAR_HOME:-$HOME/nidar_onboard}
 IN_ROOT=/opt/nidar
-IN_CFG=$IN_ROOT/catkin_ws/src/nidar_config/config
+IN_CFG=$IN_ROOT/catkin_ws/src/nidar/nidar_config/config
 ROS_ENV="source /opt/ros/noetic/setup.bash && source $IN_ROOT/catkin_ws/devel/setup.bash"
 
 cfg_file() {  # the hardware.yaml in use: the host copy once seeded, else the repo's
     [ -f "$NIDAR_HOME/config/hardware.yaml" ] && echo "$NIDAR_HOME/config/hardware.yaml" \
-        || echo "$REPO_ROOT/catkin_ws/src/nidar_config/config/hardware.yaml"
+        || echo "$REPO_ROOT/catkin_ws/src/nidar/nidar_config/config/hardware.yaml"
 }
 hw() { python3 -c "import yaml; c=yaml.safe_load(open('$(cfg_file)'))['hardware']; print($1)"; }
 running() { [ "$(docker inspect -f '{{.State.Running}}' "$CONTAINER" 2>/dev/null)" = "true" ]; }
@@ -44,7 +44,7 @@ in_container() {  # -it only with a terminal (systemd has none); forwards hw_bri
     running || { echo "container $CONTAINER is not running (scripts/jetson_onboard.sh start)"; exit 1; }
     docker exec "${args[@]}" "$CONTAINER" bash -c "$ROS_ENV && $*"
 }
-TRT_SERVER=$REPO_ROOT/catkin_ws/src/nidar_hardware/scripts/trt_detector_server.py
+TRT_SERVER=$REPO_ROOT/catkin_ws/src/nidar/nidar_hardware/scripts/trt_detector_server.py
 TRT_SOCKET=/dev/shm/nidar_trt_detector.sock      # survivor_detector.py TRT_SOCKET; /dev is mounted in
 trt_engine() { local e; e=$(hw "c['perception'].get('trt_engine', '')"); echo "${e/#\~/$HOME}"; }
 trt_server_start() {  # perception.device: trt -> the detector's forward pass on the host GPU
@@ -146,7 +146,7 @@ trt-engine)
     ;;
 bringup)
     trt_server_start
-    in_container "$IN_ROOT/catkin_ws/src/nidar_bringup/scripts/hw_bringup.sh"
+    in_container "$IN_ROOT/catkin_ws/src/nidar/nidar_bringup/scripts/hw_bringup.sh"
     ;;
 status)
     in_container "python3 -c \"
@@ -162,7 +162,7 @@ takeoff|abort|land)
     in_container "rosservice call /nidar/cmd/$1"
     ;;
 stop)
-    in_container "$IN_ROOT/catkin_ws/src/nidar_bringup/scripts/hw_stop.sh ${2:-}"
+    in_container "$IN_ROOT/catkin_ws/src/nidar/nidar_bringup/scripts/hw_stop.sh ${2:-}"
     pkill -f "trt_detector_server.py serve" 2>/dev/null || true
     ;;
 params)

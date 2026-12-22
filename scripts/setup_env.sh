@@ -59,7 +59,7 @@ LD_LIBRARY_PATH="$(_nidar_drop_px4 "${LD_LIBRARY_PATH:-}")"
 unset -f _nidar_drop_px4
 
 export ROS_PACKAGE_PATH="${ROS_PACKAGE_PATH:+$ROS_PACKAGE_PATH:}$PX4_TREE:$PX4_TREE/Tools/simulation/gazebo-classic/sitl_gazebo-classic"
-export GAZEBO_MODEL_PATH="$ROOT_DIR/catkin_ws/src/nidar_sim/models:$PX4_TREE/Tools/simulation/gazebo-classic/sitl_gazebo-classic/models:${GAZEBO_MODEL_PATH}"
+export GAZEBO_MODEL_PATH="$ROOT_DIR/catkin_ws/src/sim/nidar_sim/models:$PX4_TREE/Tools/simulation/gazebo-classic/sitl_gazebo-classic/models:${GAZEBO_MODEL_PATH}"
 export GAZEBO_PLUGIN_PATH="$ROOT_DIR/catkin_ws/devel/lib:${GAZEBO_PLUGIN_PATH}"
 export LD_LIBRARY_PATH="$ROOT_DIR/catkin_ws/devel/lib:${LD_LIBRARY_PATH}"
 export GAZEBO_PLUGIN_PATH="$PX4_TREE/build/px4_sitl_default/build_gazebo-classic:${GAZEBO_PLUGIN_PATH}"

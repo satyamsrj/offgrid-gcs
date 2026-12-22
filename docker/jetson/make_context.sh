@@ -21,7 +21,7 @@ mkdir -p "$OUT/nidar/build"
 cp "$REPO/docker/Dockerfile.jetson" "$OUT/Dockerfile"
 cp "$REPO/docker/jetson/build_workspace.sh" "$OUT/nidar/build/"
 cd "$REPO"
-tar -c --exclude=nidar_gcs --exclude=__pycache__ --exclude=node_modules --exclude=.catkin_tools \
+tar -c --exclude=__pycache__ --exclude=node_modules --exclude=.catkin_tools \
     catkin_ws/src \
     $(git -C "$REPO" ls-files simulation/px4_1162_overlay | xargs -r -n1 dirname | sort -u) \
     tools | tar -x -C "$OUT/nidar"

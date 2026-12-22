@@ -1,7 +1,7 @@
 #!/bin/bash
 # G2 check: FC and Jetson linked (props off). READ-ONLY. Run ON THE JETSON HOST from the repo
 # checkout while the flight stack is already up (scripts/jetson_onboard.sh bringup).
-# Guide: PLANNING_DOCS/jetson_orin_hardware_implementation_guide_2026-10-23.md section 13.3.
+# Guide: docs/plans/jetson_orin_hardware_implementation_guide_2026-10-23.md section 13.3.
 #
 #   scripts/g2_check.sh     print the G2 report; exit 0 = G2 PASS, 1 = G2 FAIL
 #
@@ -17,7 +17,7 @@ NIDAR_HOME=${NIDAR_HOME:-$HOME/nidar_onboard}
 
 cfg_file() {  # the hardware.yaml in use: the host copy once seeded, else the repo's
     [ -f "$NIDAR_HOME/config/hardware.yaml" ] && echo "$NIDAR_HOME/config/hardware.yaml" \
-        || echo "$REPO_ROOT/catkin_ws/src/nidar_config/config/hardware.yaml"
+        || echo "$REPO_ROOT/catkin_ws/src/nidar/nidar_config/config/hardware.yaml"
 }
 hw() { python3 -c "import yaml; c=yaml.safe_load(open('$(cfg_file)'))['hardware']; print($1)"; }
 running() { [ "$(docker inspect -f '{{.State.Running}}' "$CONTAINER" 2>/dev/null)" = "true" ]; }

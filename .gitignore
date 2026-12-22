@@ -1,68 +1,64 @@
-# Build directories and binary outputs
-**/build/
-**/devel/
-**/logs/
-**/*.log
-**/*.o
-**/*.so
-**/*.a
-
-
-# Hidden system and temporary editor files
-.DS_Store
+# Build & packaging outputs
+application/
+build/
+dist/
+catkin_ws/build/
+catkin_ws/devel/
+catkin_ws/logs/
+**/node_modules/
+**/frontend/dist/
+**/.venv/
+**/__pycache__/
+*.pyc
+*.pyo
+*.o
+*.so
+*.a
+*.tmp
+*.log
 *.swp
 *.swo
 *~
-__pycache__/
-*.pyc
-*.pyo
-*.tmp
+.DS_Store
+
+# Simulation, logs & caches
+simulation/PX4-Autopilot-v1.16.2/
+simulation_data/
+/SIMULATION_LOGS/
+rosbags/
+**/backend/cache/
+**/backend/uploads/
+**/*.bag
+**/*.bag.active
+**/*.ulg
+**/*.mcap
+**/*.sqlite
+**/*.pmtiles
+
+# Local archives & large CAD
+/nidar_airmouse.tar.gz
+/ros_workspace.tar.gz
+/FAST_LIO/
+/yolov8n.pt
+/PERSON_DETECTION_MODEL_V*.zip
+/yolo26s_drone_person_v*.zip
+assets/cad/AirMouse.STL
+assets/media/
+**/*.engine
+**/*.trt
+**/*.plan
+
+# Secrets & editor caches
+.env
+.env.local
+.vscode/
+graphify-out/
+graphify/
+docs/plans/archive/
+host_test.txt
 .gitignore_container
 Makefile_px4
 
-# ROS bag recordings and temporary bags
-rosbags/
-*.bag
-*.bag.active
-
-# Host temp files
-host_test.txt
-
-# Root-level redundant FAST_LIO folder (active code is in catkin_ws/src/FAST_LIO)
-/FAST_LIO/
-
-# Local backup/export archives - never committed (repo is already large; these are per-machine)
-/nidar_airmouse.tar.gz
-/ros_workspace.tar.gz
-
-# YOLO weights auto-downloaded by scripts/test_gpu_inference.py when run from repo root
-/yolov8n.pt
-
-# Survivor detection model download zip is throwaway; extracted contents under
-# catkin_ws/src/nidar_perception/models/detection/ are what runtime loads and ARE committed.
-/PERSON_DETECTION_MODEL_V*.zip
-/yolo26s_drone_person_v*.zip
-catkin_ws/src/nidar_perception/models/detection/**/__pycache__/
-
-
-
-# Claude Code graphify analysis cache - regenerable, never commit
-graphify-out/
-graphify/
-PLANNING_DOCS/archive/
-
-# PX4 1.16.2 simulation tree: cloned and patched by simulation/px4_1162_overlay/setup.sh
-simulation/PX4-Autopilot-v1.16.2/
-
-# 22 Nov 2026: zipped simulation run data for Google Drive (large, never commit)
-simulation_data/
-
-# simulation outputs for download (27 Nov 2026), never committed
-/SIMULATION_LOGS/
-
-# 29 Nov 2026: 50 MB full CAD (no git-lfs); sim uses the 5 MB airmouse.stl in px4_1162_overlay
-assets/cad/AirMouse.STL
-
-# OffGrid GCS runtime tile cache and staged firmware uploads (regenerable, never commit)
-**/backend/cache/
-**/backend/uploads/
+# Keep runtime-loaded YOLO detection model dir tracked
+!catkin_ws/src/nidar/nidar_perception/models/detection/
+catkin_ws/src/nidar/nidar_perception/models/detection/**/__pycache__/

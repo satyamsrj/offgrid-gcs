@@ -13,6 +13,6 @@ source /opt/ros/noetic/setup.bash
 cd "$WS"
 catkin config --init --extend /opt/ros/noetic \
     --skiplist nidar_sim nidar_livox_sim velodyne_simulator velodyne_gazebo_plugins \
-               velodyne_description nidar_gcs \
+               velodyne_description \
     --cmake-args -DCMAKE_BUILD_TYPE=Release -DCATKIN_ENABLE_TESTING=OFF > /dev/null
 catkin build --no-status --summarize -p "${PKG_JOBS:-2}" -j "${MAKE_JOBS:-3}"

@@ -1,3 +1,21 @@
-# Ignore external dependencies to save graphify tokens and processing time
-simulation/PX4-Autopilot-v1.14.3/
-simulation/PX4-Autopilot-v1.16.2/
+# Ignore heavy/third-party/build directories for graphify
+build/
+dist/
+catkin_ws/build/
+catkin_ws/devel/
+catkin_ws/logs/
+catkin_ws/src/third_party/
+catkin_ws/src/sim/
+**/node_modules/
+**/dist/
+**/__pycache__/
+**/weights/
+simulation/
+assets/media/
+docs/patches/
+**/*.onnx
+**/*.ulg
+**/*.bag
+**/*.mcap
+**/*.stl
+**/*.STL

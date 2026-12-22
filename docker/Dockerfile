@@ -223,7 +223,7 @@ RUN pip3 install --no-cache-dir \
 # PX4 Autopilot & ROS Python Dependencies
 ############################################################
 
-# Behavior-tree mission manager (catkin_ws/src/nidar_mission_bt): py_trees has no Noetic deb.
+# Behavior-tree mission manager (catkin_ws/src/nidar/nidar_mission_bt): py_trees has no Noetic deb.
 RUN pip3 install --no-cache-dir py_trees==2.2.3
 
 RUN pip3 install --no-cache-dir \

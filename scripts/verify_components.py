@@ -29,7 +29,7 @@ REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 PX4_TREE = 'PX4-Autopilot-v' + os.environ.get('PX4_SIM_VERSION', '1.16.2')
 SDF = os.path.join(REPO, 'simulation', PX4_TREE, 'Tools/simulation/gazebo-classic/'
                          'sitl_gazebo-classic/models/x500_vlp16/x500_vlp16.sdf')
-FASTLIO = os.path.join(REPO, 'catkin_ws/src/nidar_slam/config/fast_lio/nidar_sim.yaml')
+FASTLIO = os.path.join(REPO, 'catkin_ws/src/nidar/nidar_slam/config/fast_lio/nidar_sim.yaml')
 
 # x500 prop geometry, read off x500.sdf / the prop meshes
 HUB_R = math.hypot(0.174, 0.174)
@@ -121,7 +121,7 @@ def main():
     br, bp, by = quat_rpy(base.orientation)
     tilt = math.degrees(math.hypot(br, bp))
     cfg = yaml.safe_load(open(os.path.join(REPO,
-          'catkin_ws/src/nidar_config/config/mission_config.yaml')))['nidar']
+          'catkin_ws/src/nidar/nidar_config/config/mission_config.yaml')))['nidar']
     pad_top = cfg['launch_pad']['thickness']
     rest = base.position.z - pad_top
     print("  base_link z %.4f  rest above pad %.4f  roll %+.3f deg  pitch %+.3f deg"
@@ -136,7 +136,7 @@ def main():
     tr, tp, ty = quat_rpy(tf_link.orientation)
     # the beam is the sensor's +X after the sensor's own pose; recompose it here
     sens = sdf_pose(text.split('model://tfmini_lidar')[0] +
-                    open(os.path.join(REPO, 'catkin_ws/src/nidar_sim/models/tfmini_lidar/model.sdf')).read(),
+                    open(os.path.join(REPO, 'catkin_ws/src/sim/nidar_sim/models/tfmini_lidar/model.sdf')).read(),
                     '<sensor name="tfmini_lidar"') or [0, 0, 0, 0, 0, 0]
     R = mul(rpy_to_mat(tr, tp, ty), rpy_to_mat(*sens[3:6]))
     beam = [R[0][0], R[1][0], R[2][0]]
