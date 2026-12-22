@@ -132,8 +132,8 @@ export default function Lidar3DView({
 
     const scene = new THREE.Scene();
     const isLightInit = document.documentElement.dataset.theme === 'light';
-    scene.background = new THREE.Color(isLightInit ? 0xf5f7f7 : 0x0a0a0a);
-    scene.fog = new THREE.FogExp2(isLightInit ? 0xf5f7f7 : 0x0a0a0a, 0.016);
+    scene.background = new THREE.Color(isLightInit ? 0xdce2e2 : 0x0a0a0a);
+    scene.fog = new THREE.FogExp2(isLightInit ? 0xdce2e2 : 0x0a0a0a, 0.016);
 
     const camera = new THREE.PerspectiveCamera(50, Math.max(1, host.clientWidth) / Math.max(1, host.clientHeight), 0.1, 200);
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -154,8 +154,8 @@ export default function Lidar3DView({
     let grid = new THREE.GridHelper(
       40,
       40,
-      isLightInit ? 0x94a3b8 : 0x3a3a3a,
-      isLightInit ? 0xdbe4e6 : 0x1c1c1c
+      isLightInit ? 0x8d9ca0 : 0x3a3a3a,
+      isLightInit ? 0xc2cccc : 0x1c1c1c
     );
     grid.position.y = 0;
     scene.add(grid);
@@ -263,7 +263,7 @@ export default function Lidar3DView({
     // Watch live data-theme changes so 3D viewport updates immediately on Sun/Moon toggle
     const applySceneTheme = () => {
       const light = document.documentElement.dataset.theme === 'light';
-      const bg = light ? 0xf5f7f7 : 0x0a0a0a;
+      const bg = light ? 0xdce2e2 : 0x0a0a0a;
       const accent = light ? 0x0d9488 : 0xf97316;
       scene.background = new THREE.Color(bg);
       scene.fog = new THREE.FogExp2(bg, 0.016);
@@ -275,7 +275,7 @@ export default function Lidar3DView({
       shadowMat.color.setHex(accent);
       trailMat.color.setHex(accent);
       scene.remove(grid);
-      grid = new THREE.GridHelper(40, 40, light ? 0x94a3b8 : 0x3a3a3a, light ? 0xdbe4e6 : 0x1c1c1c);
+      grid = new THREE.GridHelper(40, 40, light ? 0x8d9ca0 : 0x3a3a3a, light ? 0xc2cccc : 0x1c1c1c);
       scene.add(grid);
     };
     const themeObs = new MutationObserver(applySceneTheme);

@@ -28,9 +28,9 @@
   --border-subtle: #2B2B2B;
   --border-strong: rgba(249, 115, 22, 0.55);
 
-  --text-primary: #F5F5F5;
-  --text-secondary: #D4D4D4;
-  --text-muted: #8A8A8A;
+  --text-primary: #E2E2E0;
+  --text-secondary: #C4C4C0;
+  --text-muted: #8A8A88;
 
   --accent-primary: #F97316;   /* High-vis safety orange */
   --accent-secondary: #EA580C;
@@ -62,31 +62,31 @@
   --fs-label: 10px; --fs-value: 12px; --fs-title: 10px;
 }
 
-/* ─── Theme 4 (Light Mode): Teal + White + Charcoal ──────────── */
+/* ─── Theme 4 (Light Mode): Teal + Soft Stone + Charcoal ─────── */
 [data-theme='light'] {
-  --bg-void: #F5F7F7;
-  --bg-surface: #FFFFFF;
-  --bg-subtle: #EDF1F1;
-  --bg-hover: #E1E8E8;
+  --bg-void: #DCE2E2;          /* Calm muted stone canvas (zero glare) */
+  --bg-surface: #E6EBEB;       /* Soft off-white cards & panels */
+  --bg-subtle: #D8E0E0;        /* Subtle recessed inputs & cells */
+  --bg-hover: #CCD5D5;
   --header-bg: #262A2D;        /* Calm matte charcoal top bar */
-  --header-text: #FFFFFF;
-  --border-subtle: #D5DEDE;
-  --border-strong: rgba(13, 148, 136, 0.55);
+  --header-text: #E6EBEB;
+  --border-subtle: #BAC5C5;
+  --border-strong: rgba(13, 148, 136, 0.58);
 
-  --text-primary: #1F2427;
-  --text-secondary: #434B50;
-  --text-muted: #68737A;
+  --text-primary: #1A2024;
+  --text-secondary: #3E474C;
+  --text-muted: #5F6B72;
 
   --accent-primary: #0D9488;   /* Calm alpine teal */
-  --accent-secondary: #14B8A6;
-  --accent-soft: rgba(13, 148, 136, 0.12);
+  --accent-secondary: #0F766E;
+  --accent-soft: rgba(13, 148, 136, 0.14);
   --status-nominal: #059669;
-  --status-caution: #D97706;
+  --status-caution: #B45309;
   --status-critical: #DC2626;
 
-  --panel-glass: rgba(255, 255, 255, 0.96);
-  --panel-shadow: 0 2px 10px rgba(31, 36, 39, 0.08);
-  --scroll-thumb: rgba(13, 148, 136, 0.42);
+  --panel-glass: rgba(230, 235, 235, 0.96);
+  --panel-shadow: 0 2px 10px rgba(26, 32, 36, 0.08);
+  --scroll-thumb: rgba(13, 148, 136, 0.45);
 }
 
 .tabular { font-variant-numeric: tabular-nums; }
